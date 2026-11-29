@@ -35,7 +35,22 @@
 
 Per cambiare i GPIO: righe segnate `PIN` in `esp32/src/main.rs` (tabella in `esp32/src/pin.rs`).
 
+Schema elettrico completo, con i numeri dei pin del connettore J1 della DevKitC-1:
+[`schema-elettrico.pdf`](schema-elettrico.pdf). Il sorgente KiCad è `schema/terminale.kicad_sch`.
+Lo genera `schema/genera_schema.py`: se cambiano i GPIO, si aggiorna lo script e si rigenerano lo
+schema e il PDF (i comandi sono in testa allo script).
+
 ## Compilazione e caricamento
+
+Senza compilare: nelle [release](https://github.com/iz0bec/presenze-associazione/releases) c'è
+`presenze-esp32-….zip`. Basta `cargo install espflash` (o esptool) e la porta USB «UART»:
+
+```bash
+espflash write-bin 0x0 presenze-esp32-completo-0x0.bin          # prima installazione (cancella la configurazione)
+espflash write-bin 0x50000 presenze-esp32-app-0x50000.bin       # aggiornamento (Wi-Fi e abbinamento restano)
+```
+
+Compilando da sé:
 
 ```bash
 cargo install espup ldproxy espflash
