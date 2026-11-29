@@ -933,7 +933,7 @@ dependencies = [
 
 [[package]]
 name = "ga-api"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "aes-gcm",
  "aes-kw",
@@ -1354,11 +1354,11 @@ dependencies = [
 
 [[package]]
 name = "presenze-dispositivo"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "presenze-esp32"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "embedded-graphics",

@@ -13,9 +13,19 @@
 
 ## Installazione
 
-- **Windows**: `presenze.exe` dalle release; si avvia con un doppio clic.
-- **macOS**: `presenze` dalle release (la prima volta: clic destro → Apri).
-- **Linux**: `presenze` dalle release, oppure `cargo build --release -p presenze-desktop`.
+Dalle [release](https://github.com/iz0bec/presenze-associazione/releases); ogni archivio contiene
+`presenze` (finestra) e `presenze-riga` (riga di comando).
+
+- **Windows**: `presenze-…-windows-x86_64.zip`; si estrae e si avvia `presenze.exe` (al primo avvio
+  SmartScreen: «Ulteriori informazioni» → «Esegui comunque»).
+- **macOS** (Apple Silicon e Intel): `presenze-…-macos-universale.zip`; si sposta `Presenze.app` in
+  Applicazioni. L'app non è firmata da uno sviluppatore Apple: la prima volta si apre da Impostazioni
+  di Sistema → Privacy e sicurezza → «Apri comunque».
+- **Linux**: `presenze-…-linux-x86_64.tar.gz` (serve OpenSSL 3), oppure
+  `cargo build --release -p presenze-desktop`.
+
+Le release si pubblicano da sole: un'etichetta `vX.Y.Z` mandata su GitHub fa compilare
+l'applicazione per i tre sistemi e il firmware ESP32 (`.github/workflows/ci.yml`).
 
 I dati (chiavi, collegamento, letture in coda) stanno nella cartella dei dati dell'utente
 (`~/Library/Application Support/info.iz0bec.presenze-associazione` su macOS,

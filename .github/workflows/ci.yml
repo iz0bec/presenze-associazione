@@ -2,7 +2,9 @@
 # * Progetto:    Presenze Associazione
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
-# * Descrizione: Integrazione continua su GitHub: test e, sulle etichette di versione, applicazione desktop per Linux, Windows e macOS allegata alla release
+# * Descrizione: Integrazione continua su GitHub: test a ogni push; sulle etichette di versione (v*)
+# *              compila l'applicazione desktop (Linux, Windows, macOS universale) e il firmware
+# *              ESP32-S3 e li pubblica nella release
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -13,6 +15,9 @@ on:
     tags: ["v*"]
   pull_request:
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -22,26 +27,145 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libssl-dev libxkbcommon-dev libgl1-mesa-dev libwayland-dev
       - run: cargo test --workspace
 
-  desktop:
+  linux:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
-    strategy:
-      matrix:
-        include:
-          - { os: ubuntu-latest, file: presenze, nome: presenze-linux-x86_64 }
-          - { os: windows-latest, file: presenze.exe, nome: presenze-windows-x86_64.exe }
-          - { os: macos-latest, file: presenze, nome: presenze-macos-arm64 }
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-22.04 # glibc più vecchia: il binario parte anche su distribuzioni meno recenti
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev libxkbcommon-dev libgl1-mesa-dev libwayland-dev
+      - run: cargo build --release -p presenze-desktop
+      - name: Archivio
+        run: |
+          d=presenze-${GITHUB_REF_NAME}-linux-x86_64
+          mkdir "$d"
+          cp target/release/presenze target/release/presenze-riga LICENSE "$d"/
+          tar -czf "$d.tar.gz" "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: presenze-*-linux-x86_64.tar.gz
+
+  windows:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p presenze-desktop
+      - name: Archivio
+        shell: bash
+        run: |
+          d=presenze-${GITHUB_REF_NAME}-windows-x86_64
+          mkdir "$d"
+          cp target/release/presenze.exe target/release/presenze-riga.exe LICENSE "$d"/
+          7z a "$d.zip" "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: presenze-*-windows-x86_64.zip
+
+  macos:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: |
+          cargo build --release -p presenze-desktop --target aarch64-apple-darwin
+          cargo build --release -p presenze-desktop --target x86_64-apple-darwin
+      - name: Presenze.app universale (Apple Silicon e Intel)
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          d=presenze-${GITHUB_REF_NAME}-macos-universale
+          app="$d/Presenze.app"
+          mkdir -p "$app/Contents/MacOS"
+          sed "s/VERSIONE/$v/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+          for b in presenze presenze-riga; do
+            lipo -create -output "$d/$b" \
+              target/aarch64-apple-darwin/release/$b target/x86_64-apple-darwin/release/$b
+          done
+          mv "$d/presenze" "$app/Contents/MacOS/presenze"
+          cp LICENSE "$d"/
+          codesign --force --deep --sign - "$app"
+          codesign --force --sign - "$d/presenze-riga"
+          ditto -c -k --keepParent "$d" "$d.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: presenze-*-macos-universale.zip
+
+  firmware:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: esp32
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # per espup ed embuild (limiti delle API di GitHub)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti (espup 0.19.0, espflash 4.7.0, ldproxy)
+        working-directory: .
+        run: |
+          mkdir -p ~/.local/bin
+          curl -fsSL -o ~/.local/bin/espup \
+            https://github.com/esp-rs/espup/releases/download/v0.19.0/espup-x86_64-unknown-linux-gnu
+          chmod +x ~/.local/bin/espup
+          curl -fsSL -o /tmp/espflash.zip \
+            https://github.com/esp-rs/espflash/releases/download/v4.7.0/espflash-x86_64-unknown-linux-gnu.zip
+          unzip -o /tmp/espflash.zip -d ~/.local/bin
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ~/.local/bin/espup install --targets esp32s3
+          cargo install ldproxy --locked
+      - uses: actions/cache@v4
+        with:
+          path: esp32/.embuild
+          key: esp-idf-${{ hashFiles('esp32/Cargo.lock', 'esp32/sdkconfig.defaults') }}
+      - name: Compilazione
+        run: |
+          . ~/export-esp.sh
+          cargo build --release
+      - name: Immagini da caricare
+        run: |
+          r=target/xtensa-esp32s3-espidf/release
+          d=../presenze-esp32-${GITHUB_REF_NAME}
+          mkdir -p "$d"
+          # prima installazione: tutto, da scrivere all'indirizzo 0x0 (cancella la configurazione)
+          espflash save-image --chip esp32s3 --merge --skip-padding --flash-size 8mb \
+            --partition-table partitions.csv --bootloader $r/bootloader.bin \
+            $r/presenze-esp32 "$d/presenze-esp32-completo-0x0.bin"
+          # aggiornamento: solo l'applicazione, all'indirizzo 0x50000 (Wi-Fi e abbinamento restano)
+          espflash save-image --chip esp32s3 --flash-size 8mb \
+            --partition-table partitions.csv \
+            $r/presenze-esp32 "$d/presenze-esp32-app-0x50000.bin"
+          cp $r/presenze-esp32 "$d/presenze-esp32.elf"
+          cp partitions.csv "$d"/
+          cd .. && zip -r "presenze-esp32-${GITHUB_REF_NAME}.zip" "presenze-esp32-${GITHUB_REF_NAME}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: presenze-esp32-*.zip
+
+  release:
+    needs: [linux, windows, macos, firmware]
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libssl-dev libxkbcommon-dev libgl1-mesa-dev libwayland-dev
-      - run: cargo build --release -p presenze-desktop
-      - shell: bash
-        run: cp target/release/${{ matrix.file }} ${{ matrix.nome }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: pacchetti
+          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.nome }}
+          body_path: packaging/note-release.md
+          generate_release_notes: true
+          files: pacchetti/*

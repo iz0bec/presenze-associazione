@@ -9,7 +9,7 @@
 [package]
 name = "presenze-esp32"
 description = "Terminale di presenze con ESP32-S3 per Gestione Associazione"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 license = "CC0-1.0"
 authors = ["Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>"]

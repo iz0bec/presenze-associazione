@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Info.plist di Presenze.app (la CI sostituisce VERSIONE con quella dell'etichetta)
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Presenze</string>
+  <key>CFBundleDisplayName</key><string>Presenze</string>
+  <key>CFBundleIdentifier</key><string>info.iz0bec.presenze-associazione</string>
+  <key>CFBundleVersion</key><string>VERSIONE</string>
+  <key>CFBundleShortVersionString</key><string>VERSIONE</string>
+  <key>CFBundleExecutable</key><string>presenze</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

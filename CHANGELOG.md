@@ -13,6 +13,17 @@
 
 ## [Non rilasciato]
 
+## [1.0.0] - 2026-11-29
+
+### Aggiunto
+
+- **Release automatiche** su GitHub a ogni etichetta `vX.Y.Z`: applicazione desktop per Windows,
+  macOS universale (`Presenze.app`, Apple Silicon e Intel) e Linux, con `presenze-riga`; firmware
+  ESP32-S3 pronto da caricare (immagine completa e immagine di aggiornamento).
+- **Schema elettrico** del terminale in KiCad (`schema/`) e in PDF (`docs/schema-elettrico.pdf`).
+- **Contenitore** del terminale da stampare in 3D (`contenitore/`): frontale, guscio posteriore con
+  asole per il muro e supporto da tavolo inclinato, progetto parametrico Mitcad e STL.
+
 ## [0.1.0] - 2026-11-29
 
 ### Aggiunto
