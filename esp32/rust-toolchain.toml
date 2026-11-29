@@ -1,0 +1,10 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Rust di Espressif per Xtensa (installato con espup)
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[toolchain]
+channel = "esp"

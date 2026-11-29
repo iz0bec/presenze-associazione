@@ -1,0 +1,18 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Logica del terminale di presenze senza hardware (tastiera alfanumerica,
+# *              schermate, stati): la usa il firmware ESP32 e si collauda sul computer
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[package]
+name = "presenze-dispositivo"
+description = "Logica del terminale di presenze (tastiera, schermate, stati)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]

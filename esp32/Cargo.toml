@@ -1,0 +1,42 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Firmware del terminale di presenze per ESP32-S3 (ESP-IDF): display OLED, tastiera 4x4, pulsanti rapidi, Wi-Fi, API v1 del gestionale
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[package]
+name = "presenze-esp32"
+description = "Terminale di presenze con ESP32-S3 per Gestione Associazione"
+version = "0.1.0"
+edition = "2021"
+license = "CC0-1.0"
+authors = ["Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>"]
+resolver = "2"
+
+[workspace]
+
+[[bin]]
+name = "presenze-esp32"
+harness = false
+
+[profile.release]
+opt-level = "s"
+
+[profile.dev]
+debug = true
+opt-level = "z"
+
+[dependencies]
+ga-api = { path = "../ga-api" }
+presenze-dispositivo = { path = "../dispositivo" }
+log = "0.4"
+serde_json = "1"
+anyhow = "1"
+esp-idf-svc = "0.54"
+embedded-graphics = "0.8.2"
+ssd1306 = "0.10.0"
+
+[build-dependencies]
+embuild = "0.33.7"

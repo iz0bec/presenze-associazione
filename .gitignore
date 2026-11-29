@@ -1,0 +1,15 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: File da non versionare
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+target/
+esp32/target/
+esp32/.embuild/
+stato-presenze/
+*.tmp
+.DS_Store
+dist/

@@ -1,0 +1,37 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Applicazione desktop (Windows, macOS, Linux) per registrare a mano entrate e
+# *              uscite nel gestionale: abbinamento, postazioni, coda senza rete
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[package]
+name = "presenze-desktop"
+description = "Registrazione manuale delle presenze per Gestione Associazione"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "presenze_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "presenze"
+path = "src/main.rs"
+
+[[bin]]
+name = "presenze-riga"
+path = "src/riga.rs"
+
+[dependencies]
+chrono = "0.4.45"
+directories = "6.0.0"
+eframe = "0.37.0"
+ga-api = { path = "../ga-api" }
+native-tls = "0.2.18"
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["native-tls"] }

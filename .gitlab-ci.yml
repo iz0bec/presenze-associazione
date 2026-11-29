@@ -1,0 +1,14 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Integrazione continua su GitLab: test della libreria, della logica del terminale e del desktop
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+test:
+  image: rust:latest
+  before_script:
+    - apt-get update && apt-get install -y libssl-dev libxkbcommon-dev libgl1-mesa-dev libwayland-dev
+  script:
+    - cargo test --workspace

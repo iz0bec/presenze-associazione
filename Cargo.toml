@@ -1,0 +1,20 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Spazio di lavoro Rust: libreria del protocollo e applicazione desktop
+# *              (il firmware ESP32 ha uno spazio di lavoro proprio, in esp32/)
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[workspace]
+members = ["ga-api", "dispositivo", "desktop"]
+resolver = "2"
+exclude = ["esp32"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "CC0-1.0"
+authors = ["Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>"]
+repository = "https://github.com/iz0bec/presenze-associazione"

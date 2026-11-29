@@ -1,0 +1,88 @@
+<!--
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Terminale di presenze ESP32-S3: componenti, collegamenti, compilazione, configurazione dalla console, uso della tastiera
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+-->
+
+# Terminale ESP32
+
+## Componenti
+
+| Componente | Esempio | Note |
+|---|---|---|
+| Scheda | **ESP32-S3-DevKitC-1** (N8 o N8R8, 8 MB di flash) | due porte USB: «UART» per console e caricamento |
+| Display | OLED **SSD1306 128×64 I²C** (0,96" o 1,3" compatibile SSD1306) | indirizzo 0x3C |
+| Tastiera | a **matrice 4×4** a membrana (1-9, 0, A-D, *, #) | 8 fili |
+| Pulsanti | 3 pulsanti normalmente aperti: **ENTRATA**, **USCITA**, **BADGE** | verso GND |
+| Cicalino | attivo 3,3-5 V con transistor NPN | facoltativo |
+| Alimentazione | USB 5 V | |
+
+## Collegamenti
+
+| Funzione | GPIO |
+|---|---|
+| OLED SDA / SCL | 8 / 9 (e 3,3 V, GND) |
+| Tastiera righe 1-4 | 4, 5, 6, 7 |
+| Tastiera colonne 1-4 | 15, 16, 17, 18 |
+| Pulsante ENTRATA / USCITA / BADGE | 10 / 11 / 12 (l'altro capo a GND) |
+| Cicalino (base del transistor, con resistenza) | 13 |
+| Console | porta USB «UART» (GPIO 43/44) |
+
+Per cambiare i GPIO: righe segnate `PIN` in `esp32/src/main.rs` (tabella in `esp32/src/pin.rs`).
+
+## Compilazione e caricamento
+
+```bash
+cargo install espup ldproxy espflash
+espup install --targets esp32s3        # Rust per Xtensa
+. ~/export-esp.sh                      # in ogni nuovo terminale
+cd esp32
+cargo build --release                  # la prima volta scarica ESP-IDF (qualche minuto)
+espflash flash --monitor --partition-table partitions.csv target/xtensa-esp32s3-espidf/release/presenze-esp32
+```
+
+## Configurazione (una volta, dalla console USB)
+
+Con `espflash monitor` (o qualsiasi terminale seriale a 115200) si scrive:
+
+```text
+wifi NomeRete PasswordRete
+gestionale https://gestionale.example.org
+nome Ingresso sede
+abbina ga1-…            → mostra l'impronta: l'amministratore la confronta e attiva
+postazioni              → elenco delle postazioni legate al terminale
+postazione sede-ingresso
+prova
+stato
+```
+
+Con una **CA interna**: `ca`, poi si incolla il certificato PEM e si lascia una riga vuota, e si
+riavvia. `cancella` toglie tutto (chiavi comprese): poi l'amministratore revoca il vecchio
+collegamento. Stato e coda stanno nella memoria del dispositivo (NVS) e restano allo spegnimento.
+
+## Uso
+
+```text
+ 1 2 3 A      A = entrata    B = uscita
+ 4 5 6 B      C = annulla    D = cifre / lettere
+ 7 8 9 C      * = cancella   # = conferma
+ * 0 # D
+```
+
+- **ENTRATA** o **USCITA** (pulsanti, o A / B sulla tastiera): si digita il numero del badge e si
+  conferma con **#**.
+- **BADGE**, oppure una cifra a riposo: verso **automatico** (entrata se la persona non è dentro,
+  altrimenti uscita).
+- **Lettere**: **D** passa da cifre a lettere; come sul telefono, 2 = A B C 2, 3 = D E F 3… (premere
+  più volte lo stesso tasto); la lettera si fissa da sola dopo un attimo. **\*** cancella.
+- Il display mostra l'esito («Ciao Mario: entrata alle 09:02»), il cicalino fa un bip (tre brevi se
+  qualcosa non va). Senza rete la lettura resta in coda (in basso: «Senza rete - coda N») e parte da
+  sola appena il Wi-Fi torna.
+
+Il display a riposo mostra postazione, ora e stato della rete; «Da configurare (USB)» finché
+mancano Wi-Fi o abbinamento.
