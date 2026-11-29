@@ -10,7 +10,7 @@
 ******************************************************
 -->
 
-# Contenitore del terminale (in progettazione)
+# Contenitore del terminale (prima versione, da provare in stampa)
 
 Scelte (29/11/2026): **OLED 0,96" SSD1306**, **tastiera 4×4 a membrana adesiva**, montaggio
 **a parete** con un **supporto inclinato da tavolo** separato, **stampa 3D FDM** (PLA/PETG).
@@ -37,3 +37,33 @@ Scelte (29/11/2026): **OLED 0,96" SSD1306**, **tastiera 4×4 a membrana adesiva*
 - Tutte le quote principali come **parametri** (misure dei componenti, spessori, tolleranza 0,3 mm),
   per adattarlo ai moduli reali.
 - Esportazione **STL** di ogni parte in `contenitore/`.
+
+## Prima versione del progetto (29/11/2026)
+
+File in `contenitore/`: `contenitore-terminale.mitcad` (progetto parametrico Mitcad) e gli STL già
+orientati sul piatto: `frontale.stl`, `guscio-posteriore.stl`, `supporto-tavolo.stl`.
+
+Misure esterne: **81,6 × 141,5 × 28,8 mm** (profondità interna 24 mm).
+
+| Parte | Orientamento di stampa | Contenuto |
+|---|---|---|
+| Frontale | faccia a vista sul piatto | finestra OLED con battuta del vetro dall'interno, 4 perni di centraggio Ø 1,7 per i fori del modulo, 3 fori Ø 12,2 per i pulsanti, scritte incise ENTRATA / USCITA / BADGE, scanalatura di riferimento per la tastiera, fessura 22 × 2 mm per il cavo piatto, 4 torrette Ø 8 con foro per inserto M3 (4,2 × 5 mm) |
+| Guscio posteriore | retro sul piatto | 4 colonne con foro passante M3 e sede della testa dal retro (viti M3 × 20), 2 asole a chiave (interasse 80 mm, testa 8 mm) con camera interna, supporti dell'ESP32 con guide laterali e battuta lato antenna, finestra per le due USB-C sul fondo, fermacavo con passaggio per fascetta, anello per il cicalino sul fianco destro con 5 fori di sfogo |
+| Supporto da tavolo | di fianco | telaio cavo con inclinazione di 30° dalla verticale, dente che regge il fondo del terminale (con passaggio per il cavo USB), 2 fori Ø 4,4 per viti M4 alle stesse quote delle asole, 4 incavi Ø 10,5 per piedini adesivi |
+
+Differenze dalla specifica:
+
+- **Tastiera**: niente tasca da 0,6 mm. Con il frontale stampato a faccia in giù, il fondo della tasca
+  sarebbe un ponte di 69 × 77 mm sospeso nel vuoto. Al suo posto c'è una scanalatura larga 0,8 mm e
+  profonda 0,4 mm che segna dove incollare la tastiera.
+- **Etichette** incise invece che in rilievo, per lo stesso motivo.
+- **Asole a chiave** spostate in alto (vite alta a 9,5 mm sotto il bordo superiore): al centro la
+  camera dell'asola alta urtava il corpo del pulsante centrale.
+- **Supporto da tavolo**: si aggancia alle asole con due viti M4. Per ciascuna, un dado dal lato del
+  supporto e un secondo dado davanti fanno da distanziale: lasciano circa 3 mm per il fondo del guscio.
+
+Da verificare col calibro prima della stampa definitiva (sono tutti parametri nel file Mitcad):
+posizione del vetro e dell'area attiva sul modulo OLED (`GlassOffY`), interasse dei fori OLED,
+profondità reale dei pulsanti da pannello (`InnerDepth`), altezza dei pin dell'ESP32 (`EspLift`),
+posizione delle USB-C sul circuito. L'ESP32 è tenuto dalle guide: per bloccarlo del tutto basta un
+po' di biadesivo sui supporti.
