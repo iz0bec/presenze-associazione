@@ -40,8 +40,16 @@ Scelte (29/11/2026): **OLED 0,96" SSD1306**, **tastiera 4×4 a membrana adesiva*
 
 ## Prima versione del progetto (29/11/2026)
 
-File in `contenitore/`: `contenitore-terminale.mitcad` (progetto parametrico Mitcad) e gli STL già
-orientati sul piatto: `frontale.stl`, `guscio-posteriore.stl`, `supporto-tavolo.stl`.
+File in `contenitore/`:
+
+- `contenitore-terminale.mitcad`: progetto **parametrico** Mitcad (l'originale: le modifiche si fanno qui);
+- `contenitore-terminale.step`: i tre pezzi in STEP, per **Fusion 360** (File → Apri / Carica) e
+  qualsiasi altro CAD;
+- `contenitore-terminale.sc`: lo stesso STEP salvato in **SolidCraft**;
+- gli STL già orientati sul piatto: `frontale.stl`, `guscio-posteriore.stl`, `supporto-tavolo.stl`.
+
+STEP e SolidCraft contengono i solidi finiti, senza la cronologia né i parametri: dopo una modifica
+nel file Mitcad vanno esportati di nuovo.
 
 Misure esterne: **81,6 × 141,5 × 28,8 mm** (profondità interna 24 mm).
 
