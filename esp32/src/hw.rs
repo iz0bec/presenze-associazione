@@ -30,12 +30,13 @@ pub type Oled = Ssd1306<I2CInterface<I2cDriver<'static>>, DisplaySize128x64, Buf
 pub struct Schermo {
     pub oled: Oled,
     pub attivo: bool,
+    avvisato: bool,
 }
 
 pub fn display(i2c: I2cDriver<'static>) -> Schermo {
     let oled = Ssd1306::new(I2CDisplayInterface::new(i2c), DisplaySize128x64, DisplayRotation::Rotate0)
         .into_buffered_graphics_mode();
-    let mut s = Schermo { oled, attivo: false };
+    let mut s = Schermo { oled, attivo: false, avvisato: false };
     s.avvia();
     s
 }
@@ -43,10 +44,14 @@ pub fn display(i2c: I2cDriver<'static>) -> Schermo {
 impl Schermo {
     /// Prova ad accendere il display; restituisce se risponde.
     pub fn avvia(&mut self) -> bool {
+        // l'avviso una volta sola: poi si riprova in silenzio
         self.attivo = match self.oled.init() {
             Ok(()) => true,
             Err(e) => {
-                log::warn!("display non trovato ({e:?}): controllare SDA 8, SCL 9, 3V3 e GND");
+                if !self.avvisato {
+                    log::warn!("display non trovato ({e:?}): controllare SDA 8, SCL 9, 3V3 e GND");
+                    self.avvisato = true;
+                }
                 false
             }
         };
@@ -71,8 +76,9 @@ pub fn disegna(s: &mut Schermo, righe: &[String; 6]) {
         let _ = Text::with_baseline(r, Point::new(1, 1 + i as i32 * 10 + if i > 0 { 2 } else { 0 }), stile, Baseline::Top).draw(d);
     }
     if d.flush().is_err() {
-        log::warn!("display non più raggiungibile: riprovo fra poco");
+        log::warn!("display non più raggiungibile: riprovo in silenzio");
         s.attivo = false;
+        s.avvisato = true;
     }
 }
 
