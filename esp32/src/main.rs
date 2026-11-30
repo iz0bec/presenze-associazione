@@ -45,7 +45,7 @@ fn main() -> anyhow::Result<()> {
 
     // PIN: display I2C (SDA 8, SCL 9)
     let i2c = I2cDriver::new(p.i2c0, p.pins.gpio8, p.pins.gpio9, &I2cConfig::new().baudrate(Hertz(400_000)))?;
-    let mut oled = hw::display(i2c)?;
+    let mut oled = hw::display(i2c);
     // PIN: tastiera, righe 4-7 e colonne 15-18
     let mut tastiera = hw::Tastiera::nuova(
         [p.pins.gpio4.degrade_input_output(), p.pins.gpio5.degrade_input_output(), p.pins.gpio6.degrade_input_output(), p.pins.gpio7.degrade_input_output()],
@@ -77,9 +77,21 @@ fn main() -> anyhow::Result<()> {
     let mut in_ca: Option<String> = None;
     let avvio = Instant::now();
     println!("\nTerminale di presenze. Scrivi «aiuto» per i comandi.");
+    if !oled.attivo {
+        println!("Display non trovato: il terminale funziona lo stesso dalla console; controllare SDA 8, SCL 9, 3V3 e GND.");
+    }
+    let mut prova_display = Instant::now();
 
     loop {
         let adesso = avvio.elapsed().as_millis() as u64;
+
+        // display collegato dopo l'avvio (o staccato e riattaccato)
+        if !oled.attivo && prova_display.elapsed() > Duration::from_secs(10) {
+            prova_display = Instant::now();
+            if oled.avvia() {
+                info!("display trovato");
+            }
+        }
 
         // rete: Wi-Fi e ora
         if !wifi.collegato() && prova_wifi.elapsed() > Duration::from_secs(30) {
