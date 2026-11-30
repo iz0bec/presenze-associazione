@@ -164,6 +164,15 @@ fn main() -> anyhow::Result<()> {
         let mut buf = [0u8; 64];
         if let Ok(n) = uart.read(&mut buf, 0) {
             for &b in &buf[..n] {
+                // eco di quel che si scrive (la console non lo mostra da sé)
+                let uno = [b];
+                let eco: &[u8] = match b {
+                    b'\r' | b'\n' => b"\r\n",
+                    8 | 127 => b"\x08 \x08",
+                    x if x.is_ascii() && !x.is_ascii_control() => &uno,
+                    _ => &[],
+                };
+                let _ = uart.write(eco);
                 if let Some(l) = riga.aggiungi(b) {
                     if let Some(pem) = in_ca.as_mut() {
                         if l.trim().is_empty() {
