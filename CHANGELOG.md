@@ -13,6 +13,8 @@
 
 ## [Non rilasciato]
 
+## [1.1.0] - 2026-11-30
+
 ### Aggiunto
 
 - **App web** in Python (`web/`, pacchetto `presenze-web`) per un PC Linux o un container, da

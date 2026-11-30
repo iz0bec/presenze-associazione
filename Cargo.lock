@@ -1463,7 +1463,7 @@ dependencies = [
 
 [[package]]
 name = "ga-api"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "aes-gcm",
  "aes-kw",
@@ -2960,7 +2960,7 @@ dependencies = [
 
 [[package]]
 name = "presenze-desktop"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "directories",
@@ -2973,7 +2973,7 @@ dependencies = [
 
 [[package]]
 name = "presenze-dispositivo"
-version = "1.0.0"
+version = "1.1.0"
 
 [[package]]
 name = "presser"
