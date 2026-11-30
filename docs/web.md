@@ -104,8 +104,10 @@ gli ambiti:
   il gestionale chiede la conferma sul trattamento dei dati personali.
 
 Poi confronta l'**impronta** mostrata dall'app, attiva il collegamento e crea la postazione in
-**Presenze → Postazioni** (le riunioni visibili sono quelle degli organi senza sezione e delle
-sezioni delle postazioni del dispositivo).
+**Presenze → Postazioni**. Per usare l'app su **tutta la federazione** si lascia vuota la sezione
+della postazione («Tutta la federazione»): le timbrature vanno nella sezione di ciascun socio e si
+vedono le riunioni di tutti gli organi. Con una postazione di sezione si vedono solo le riunioni
+degli organi di quella sezione.
 
 Serve il gestionale con l'API delle riunioni (dalla versione successiva alla 1.3.0); con una
 versione precedente le timbrature funzionano e la pagina Riunioni lo segnala.
