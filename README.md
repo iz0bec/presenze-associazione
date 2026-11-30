@@ -59,6 +59,9 @@ Poi `https://<ip-del-pc>:8443/` dallo smartphone, con il PIN scritto nel log al 
 ## Terminale ESP32
 
 Componenti, collegamenti, compilazione e configurazione: [docs/esp32.md](docs/esp32.md).
+Distinta dei materiali con prezzi e fornitori (Amazon.it, AliExpress, Temu) e guida completa alla
+realizzazione, dalla stampa 3D al collaudo: [docs/distinta-materiali.pdf](docs/distinta-materiali.pdf)
+(sorgente in `docs/distinta/`).
 
 ## Sviluppo
 

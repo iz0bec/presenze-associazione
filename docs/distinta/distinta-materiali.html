@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Distinta dei materiali del terminale ESP32 con prezzi e fornitori, e guida alla
+*              realizzazione (sorgente del PDF docs/distinta-materiali.pdf)
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Terminale presenze ESP32 · Distinta dei materiali e realizzazione</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 18mm; }
+:root { --blu: #3d5a80; --verde: #1c783c; --rosso: #aa3228; --grigio: #5f6b65; --chiaro: #eef1f5; --bordo: #cfd6de; }
+* { box-sizing: border-box; }
+body { font: 10.2pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1d2320; margin: 0; }
+h1 { font-size: 24pt; margin: 0 0 6pt; color: var(--blu); }
+h2 { font-size: 15pt; color: var(--blu); border-bottom: 2px solid var(--blu); padding-bottom: 3pt; margin: 18pt 0 8pt; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+a { color: var(--blu); word-break: break-all; }
+.pagina { break-before: page; }
+.copertina { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.copertina img { width: 100%; max-height: 150mm; object-fit: contain; }
+.sotto { font-size: 13pt; color: var(--grigio); }
+.meta { font-size: 9pt; color: var(--grigio); border-top: 1px solid var(--bordo); padding-top: 6pt; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9pt; }
+th, td { border-bottom: 1px solid var(--bordo); padding: 4pt 5pt; text-align: left; vertical-align: top; }
+th { background: var(--chiaro); font-weight: 700; }
+tr { break-inside: avoid; }
+td.n { text-align: right; white-space: nowrap; }
+.illu { width: 62px; padding: 2pt 4pt; }
+.illu svg { width: 58px; height: 40px; display: block; }
+.distinta td { padding: 3pt 5pt; font-size: 8.6pt; line-height: 1.32; }
+.schema figure img { height: 240mm; width: auto; display: block; margin: 0 auto; border: 0; }
+.nota { background: #fff6dc; border-left: 4px solid #d9a400; padding: 6pt 8pt; margin: 6pt 0 10pt; font-size: 9.2pt; break-inside: avoid; }
+.attenzione { background: #fde9e7; border-left: 4px solid var(--rosso); padding: 6pt 8pt; margin: 6pt 0 10pt; font-size: 9.2pt; break-inside: avoid; }
+.due { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+.due img, figure img { width: 100%; border: 1px solid var(--bordo); }
+figure { margin: 0 0 8pt; break-inside: avoid; }
+figcaption { font-size: 8.5pt; color: var(--grigio); text-align: center; }
+ol, ul { margin: 0 0 8pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+code { font: 8.8pt Menlo, monospace; background: var(--chiaro); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 8.4pt Menlo, monospace; background: var(--chiaro); padding: 6pt 8pt; border-radius: 4pt; white-space: pre-wrap; break-inside: avoid; }
+.totale td { font-weight: 700; background: var(--chiaro); }
+.piccolo { font-size: 8.4pt; color: var(--grigio); }
+.indice { columns: 2; font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<section class="copertina">
+  <div>
+    <h1>Terminale presenze ESP32</h1>
+    <p class="sotto">Distinta dei materiali, dove acquistarli, quanto costano e come realizzare il terminale da parete (o da tavolo) per Gestione Associazione</p>
+  </div>
+  <img src="img/supporto.png" alt="Terminale montato sul supporto da tavolo">
+  <div class="meta">
+    Progetto <b>Presenze Associazione</b> · versione 1.1 · 30 novembre 2026<br>
+    Bartolomeo Santoro aka IZ0BEC · CC0 1.0 Universal (pubblico dominio)<br>
+    Prezzi rilevati il 30/11/2026: sono indicativi e cambiano spesso, vanno sempre verificati sulla pagina del venditore.
+  </div>
+</section>
+
+<section class="pagina">
+<h2>Indice</h2>
+<ol class="indice">
+  <li>Che cosa si costruisce</li>
+  <li>Distinta dei materiali</li>
+  <li>Dove acquistare e prezzi</li>
+  <li>Costo complessivo</li>
+  <li>Consigli per l'acquisto</li>
+  <li>Attrezzi</li>
+  <li>Stampa 3D del contenitore</li>
+  <li>Collegamenti elettrici</li>
+  <li>Montaggio</li>
+  <li>Firmware e configurazione</li>
+  <li>Collaudo e messa in servizio</li>
+  <li>Fonti e note</li>
+</ol>
+
+<h2>1. Che cosa si costruisce</h2>
+<p>Un terminale che registra <b>entrate e uscite</b> nel modulo Presenze del gestionale: si legge il numero del badge o della tessera (scritto sulla tastiera o, in futuro, da un lettore), si preme <b>ENTRATA</b>, <b>USCITA</b> o <b>BADGE</b> (automatico) e il display mostra la risposta del gestionale, per esempio «Ciao Mario: entrata alle 9:02». Senza rete le letture restano in memoria e partono appena la rete torna.</p>
+<p>Il cuore è una scheda <b>ESP32-S3-DevKitC-1</b> con Wi-Fi; davanti ci sono un display <b>OLED 0,96"</b>, una <b>tastiera a membrana 4×4</b> e tre <b>pulsanti da pannello</b>; dentro un <b>cicalino</b>. Il contenitore si stampa in 3D in tre pezzi: frontale, guscio posteriore (con asole per appenderlo al muro) e supporto da tavolo inclinato di 30°.</p>
+<div class="due">
+  <figure><img src="img/esploso.png" alt="Frontale e guscio"><figcaption>Frontale (chiaro) e guscio posteriore: 81,6 × 141,5 × 28,8 mm</figcaption></figure>
+  <figure><img src="img/interno.png" alt="Interno del guscio"><figcaption>Interno: colonne delle viti, supporti dell'ESP32, anello del cicalino, uscita USB</figcaption></figure>
+</div>
+</section>
+
+<section class="pagina">
+<h2>2. Distinta dei materiali</h2>
+<p>Per un terminale. Le illustrazioni sono schematiche (non foto dei prodotti): servono a riconoscere il componente.</p>
+<table class="distinta">
+<thead><tr><th class="illu"></th><th>Componente</th><th>Q.tà</th><th>Caratteristiche da rispettare</th></tr></thead>
+<tbody>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><rect x="4" y="22" width="132" height="60" rx="4" fill="#20232a"/><rect x="58" y="28" width="68" height="48" rx="2" fill="#c9ccd1"/><rect x="62" y="32" width="38" height="40" fill="#9aa0a8"/><rect x="104" y="32" width="18" height="40" fill="#2b5c9e" opacity=".6"/><rect x="0" y="34" width="12" height="9" fill="#bbb"/><rect x="0" y="60" width="12" height="9" fill="#bbb"/><g fill="#d4af37"><circle cx="20" cy="18" r="2.3"/><circle cx="30" cy="18" r="2.3"/><circle cx="40" cy="18" r="2.3"/><circle cx="50" cy="18" r="2.3"/><circle cx="60" cy="18" r="2.3"/><circle cx="70" cy="18" r="2.3"/><circle cx="80" cy="18" r="2.3"/><circle cx="90" cy="18" r="2.3"/><circle cx="100" cy="18" r="2.3"/><circle cx="110" cy="18" r="2.3"/><circle cx="120" cy="18" r="2.3"/><circle cx="20" cy="86" r="2.3"/><circle cx="30" cy="86" r="2.3"/><circle cx="40" cy="86" r="2.3"/><circle cx="50" cy="86" r="2.3"/><circle cx="60" cy="86" r="2.3"/><circle cx="70" cy="86" r="2.3"/><circle cx="80" cy="86" r="2.3"/><circle cx="90" cy="86" r="2.3"/><circle cx="100" cy="86" r="2.3"/><circle cx="110" cy="86" r="2.3"/><circle cx="120" cy="86" r="2.3"/></g></svg></td>
+<td><b>Scheda ESP32-S3-DevKitC-1-N8R8</b> (o N8)</td><td class="n">1</td><td>Modulo ESP32-S3-WROOM-1, <b>8 MB di flash</b> (N8 o N8R8), due porte USB-C («USB» e «UART»), 69 × 26 mm. Va bene anche il clone purché sia la DevKitC-1 con la stessa piedinatura.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><rect x="22" y="6" width="96" height="92" rx="4" fill="#1f4f9a"/><rect x="26" y="26" width="88" height="56" fill="#111"/><rect x="34" y="34" width="72" height="22" fill="#e8e8e8" opacity=".85"/><rect x="34" y="58" width="72" height="16" fill="#4aa3ff" opacity=".8"/><g fill="#d4af37"><circle cx="54" cy="14" r="3"/><circle cx="64" cy="14" r="3"/><circle cx="74" cy="14" r="3"/><circle cx="84" cy="14" r="3"/></g><g fill="#fff" font-size="6.5" font-family="Arial"><text x="49" y="24">GND</text><text x="61" y="24">VCC</text><text x="71" y="24">SCL</text><text x="81" y="24">SDA</text></g><circle cx="28" cy="12" r="2.5" fill="#fff"/><circle cx="112" cy="12" r="2.5" fill="#fff"/><circle cx="28" cy="92" r="2.5" fill="#fff"/><circle cx="112" cy="92" r="2.5" fill="#fff"/></svg></td>
+<td><b>Display OLED 0,96" SSD1306 I²C</b></td><td class="n">1</td><td>128×64 pixel, controller SSD1306, <b>4 pin I²C</b>, indirizzo 0x3C, 3,3–5 V. Ordine dei pin <b>GND-VCC-SCL-SDA</b> (alcuni hanno VCC-GND: controllare). Modulo 27,3 × 27,8 mm con 4 fori Ø 2 mm.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><rect x="22" y="2" width="80" height="88" rx="3" fill="#1a1a1a"/><g fill="#ddd" font-size="10" font-family="Arial" font-weight="700" text-anchor="middle"><text x="36" y="22">1</text><text x="54" y="22">2</text><text x="72" y="22">3</text><text x="90" y="22">A</text><text x="36" y="42">4</text><text x="54" y="42">5</text><text x="72" y="42">6</text><text x="90" y="42">B</text><text x="36" y="62">7</text><text x="54" y="62">8</text><text x="72" y="62">9</text><text x="90" y="62">C</text><text x="36" y="82">*</text><text x="54" y="82">0</text><text x="72" y="82">#</text><text x="90" y="82">D</text></g><rect x="50" y="90" width="24" height="12" fill="#c8a030"/><path d="M74 96 H120" stroke="#c8a030" stroke-width="10"/></svg></td>
+<td><b>Tastiera a membrana 4×4</b> (16 tasti)</td><td class="n">1</td><td>Adesiva, 1-9, 0, A-D, * e #, cavo piatto a <b>8 fili</b> (4 righe + 4 colonne) con connettore femmina passo 2,54 mm. Circa 69 × 77 mm: se è più grande la scanalatura del frontale va ingrandita (parametri <code>KpW</code>, <code>KpH</code>).</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><rect x="40" y="40" width="60" height="10" fill="#888"/><polygon points="44,50 96,50 92,58 48,58" fill="#666"/><rect x="50" y="58" width="40" height="30" fill="#333"/><rect x="58" y="88" width="5" height="12" fill="#bbb"/><rect x="77" y="88" width="5" height="12" fill="#bbb"/><ellipse cx="70" cy="36" rx="22" ry="8" fill="#1c783c"/><rect x="48" y="26" width="44" height="10" fill="#1c783c"/><ellipse cx="70" cy="26" rx="22" ry="8" fill="#2fa35a"/></svg></td>
+<td><b>Pulsante da pannello 12 mm</b>, normalmente aperto, momentaneo</td><td class="n">3</td><td>Foro di montaggio <b>12 mm</b> (12,2 mm nel frontale), contatto NA, non a ritenuta, 2 terminali. Tipo PBS-33B in plastica o in metallo. Colori consigliati: verde (ENTRATA), rosso (USCITA), blu o nero (BADGE). Profondità sotto il pannello ≤ 20 mm.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><ellipse cx="70" cy="30" rx="30" ry="10" fill="#333"/><rect x="40" y="30" width="60" height="40" fill="#1a1a1a"/><ellipse cx="70" cy="70" rx="30" ry="10" fill="#111"/><circle cx="70" cy="30" r="4" fill="#555"/><text x="54" y="36" fill="#bbb" font-size="12" font-family="Arial">+</text><rect x="58" y="76" width="3" height="20" fill="#bbb"/><rect x="79" y="76" width="3" height="16" fill="#bbb"/></svg></td>
+<td><b>Cicalino attivo 5 V</b> (con oscillatore)</td><td class="n">1</td><td><b>Attivo</b> (suona con la sola tensione continua; il passivo non va bene), Ø 12 mm × 9,5 mm, 3–5 V. Facoltativo.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><path d="M46 20 H94 V56 H46 Z" fill="#222"/><path d="M46 20 Q70 4 94 20" fill="#222"/><rect x="52" y="56" width="4" height="40" fill="#bbb"/><rect x="68" y="56" width="4" height="40" fill="#bbb"/><rect x="84" y="56" width="4" height="40" fill="#bbb"/><g fill="#fff" font-size="8" font-family="Arial"><text x="50" y="46">S8050</text></g></svg></td>
+<td><b>Transistor NPN</b> S8050, 2N2222 o BC337</td><td class="n">1</td><td>Contenitore TO-92. Comanda il cicalino dal GPIO 13. Controllare la piedinatura (E-B-C) sulla scheda tecnica del modello acquistato.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><path d="M6 52 H36" stroke="#999" stroke-width="3"/><path d="M104 52 H134" stroke="#999" stroke-width="3"/><rect x="36" y="40" width="68" height="24" rx="10" fill="#d9c49a"/><rect x="48" y="40" width="5" height="24" fill="#7b3f00"/><rect x="58" y="40" width="5" height="24" fill="#111"/><rect x="68" y="40" width="5" height="24" fill="#c00"/><rect x="88" y="40" width="5" height="24" fill="#c9a43b"/></svg></td>
+<td><b>Resistenze</b> 1 kΩ e 10 kΩ, ¼ W</td><td class="n">1 + 1</td><td>1 kΩ in serie alla base del transistor; 10 kΩ tra base e massa (tiene spento il cicalino all'accensione).</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><path d="M10 30 C50 30 60 70 130 70" stroke="#c33" stroke-width="5" fill="none"/><path d="M10 45 C50 45 60 85 130 85" stroke="#333" stroke-width="5" fill="none"/><path d="M10 60 C50 60 60 40 130 40" stroke="#36c" stroke-width="5" fill="none"/><rect x="2" y="22" width="12" height="46" fill="#111"/><rect x="126" y="32" width="12" height="60" fill="#111"/></svg></td>
+<td><b>Cavetti Dupont femmina-femmina</b> 10–20 cm</td><td class="n">≈ 24</td><td>Per collegare OLED (4), tastiera (8), pulsanti (6), cicalino e alimentazione. In alternativa filo da 0,25 mm² e saldature.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><path d="M50 20 H90 V84 H50 Z" fill="#c9a43b"/><g stroke="#8a6d1d" stroke-width="2"><path d="M50 30 L90 40"/><path d="M50 42 L90 52"/><path d="M50 54 L90 64"/><path d="M50 66 L90 76"/><path d="M50 40 L90 30"/><path d="M50 52 L90 42"/><path d="M50 64 L90 54"/><path d="M50 76 L90 66"/></g><ellipse cx="70" cy="20" rx="20" ry="6" fill="#e2c167"/><ellipse cx="70" cy="20" rx="8" ry="3" fill="#5a4410"/></svg></td>
+<td><b>Inserti filettati a caldo M3</b></td><td class="n">4</td><td>In ottone, foro 4,2 mm, lunghezza 5 mm. Si mettono nelle torrette del frontale con il saldatore.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><rect x="30" y="20" width="24" height="12" rx="3" fill="#888"/><rect x="38" y="32" width="8" height="60" fill="#aaa"/><g stroke="#777" stroke-width="1.5"><path d="M38 40 H46"/><path d="M38 48 H46"/><path d="M38 56 H46"/><path d="M38 64 H46"/><path d="M38 72 H46"/><path d="M38 80 H46"/></g><rect x="80" y="20" width="24" height="12" rx="3" fill="#888"/><rect x="88" y="32" width="8" height="40" fill="#aaa"/><polygon points="80,76 104,76 108,84 104,92 80,92 76,84" fill="#999"/></svg></td>
+<td><b>Viteria</b></td><td class="n">—</td><td>4 viti <b>M3 × 20</b> testa cilindrica o bombata (chiusura). Per il muro 2 viti a testa tonda Ø 8 mm (gambo ~4 mm) con tasselli. Per il supporto da tavolo 2 viti <b>M4 × 12</b> con 4 dadi M4.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><rect x="6" y="40" width="26" height="22" rx="3" fill="#333"/><rect x="0" y="45" width="8" height="12" fill="#bbb"/><path d="M32 51 C70 51 70 20 104 20" stroke="#333" stroke-width="6" fill="none"/><rect x="100" y="8" width="34" height="26" rx="4" fill="#eee" stroke="#999"/><rect x="108" y="34" width="6" height="10" fill="#999"/><rect x="120" y="34" width="6" height="10" fill="#999"/></svg></td>
+<td><b>Cavo USB-C e alimentatore USB 5 V</b></td><td class="n">1</td><td>Alimentatore da almeno 1 A. Il cavo entra dal fondo del contenitore: la spina deve passare in 24 × 9 mm.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><circle cx="70" cy="52" r="44" fill="#3d5a80"/><circle cx="70" cy="52" r="30" fill="#5b7ba3"/><circle cx="70" cy="52" r="10" fill="#fff"/></svg></td>
+<td><b>Filamento PETG o PLA</b></td><td class="n">≈ 220 g</td><td>Frontale ~35 g, guscio ~80 g, supporto ~105 g (a riempimento 20–30 %). PETG se il terminale sta al sole o vicino a fonti di calore.</td></tr>
+<tr><td class="illu"><svg viewBox="0 0 140 104"><circle cx="40" cy="60" r="20" fill="#333"/><circle cx="100" cy="60" r="20" fill="#333"/><circle cx="40" cy="60" r="16" fill="#555"/><circle cx="100" cy="60" r="16" fill="#555"/></svg></td>
+<td><b>Piedini adesivi in gomma</b> Ø 10 mm</td><td class="n">4</td><td>Per il supporto da tavolo (incavi Ø 10,5 mm).</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>3. Dove acquistare e prezzi</h2>
+<p>Prezzi rilevati il <b>30/11/2026</b> dalle ricerche sui siti dei venditori; quelli di AliExpress sono in dollari come mostrati. Le spedizioni non sono comprese. I link portano alla pagina trovata; le inserzioni cambiano e spariscono spesso: se un link non funziona, cercare con le stesse parole chiave.</p>
+
+<h3>Amazon.it</h3>
+<table>
+<thead><tr><th>Componente</th><th>Offerta</th><th class="n">Prezzo</th><th>Link</th></tr></thead>
+<tbody>
+<tr><td>ESP32-S3-DevKitC-1-N8R8</td><td>Espressif, 1 pezzo (venditore terzo)</td><td class="n">€ 22,27</td><td><a href="https://www.amazon.it/-/en/Espressif-ESP32-S3-DevKitC-1-N8R8-Entwicklungsboard/dp/B0C36GH3Z8">amazon.it/dp/B0C36GH3Z8</a></td></tr>
+<tr><td>ESP32-S3-DevKitC-1-N8R8</td><td>Espressif, 1 pezzo</td><td class="n">€ 27,54</td><td><a href="https://www.amazon.it/Espressif-Scheda-di-sviluppo-ESP32-S3-DevKitC-1-N8R8/dp/B09MHP42LY">amazon.it/dp/B09MHP42LY</a></td></tr>
+<tr><td>Tastiera a membrana 4×4</td><td>ANGEEK, confezione da 5</td><td class="n">€ 13,01<br><span class="piccolo">(€ 2,60 l'una)</span></td><td><a href="https://www.amazon.it/s?k=tastiera+membrana+4x4+ANGEEK">ricerca «tastiera membrana 4x4»</a></td></tr>
+<tr><td>Tastiera a membrana 4×4</td><td>Paradisetronic, 16 tasti</td><td class="n">—</td><td><a href="https://www.amazon.it/Paradisetronic-com-Tastiera-membrana-pulsanti-Raspberry/dp/B08CSRKKVJ">amazon.it/dp/B08CSRKKVJ</a></td></tr>
+<tr><td>Pulsante 12 mm NA</td><td>TecnoStore verde, 1 pezzo</td><td class="n">€ 1,80</td><td><a href="https://www.amazon.it/TecnoStore%C2%AE-Pulsante-rotondo-pannello-normalmente/dp/B0711KRPSR">amazon.it/dp/B0711KRPSR</a></td></tr>
+<tr><td>Pulsante 12 mm NA</td><td>TecnoStore rosso, 1 pezzo</td><td class="n">—</td><td><a href="https://www.amazon.it/TecnoStore%C2%AE-Pulsante-rotondo-pannello-normalmente/dp/B071Z1RTP7">amazon.it/dp/B071Z1RTP7</a></td></tr>
+<tr><td>Inserti a caldo M3</td><td>100 pezzi in ottone</td><td class="n">€ 7,38</td><td><a href="https://www.amazon.it/Filettato-Filettati-Filettate-filettata-Inserimento/dp/B0D2HJ3LDR">amazon.it/dp/B0D2HJ3LDR</a></td></tr>
+<tr><td>Inserti a caldo M2–M3</td><td>Kit 500 pezzi (bzcemind)</td><td class="n">€ 4,69</td><td><a href="https://www.amazon.it/Inserto-filettato-zigrinati-assortimento-7HLgq0gJH6w/dp/B0D5MLD1BL">amazon.it/dp/B0D5MLD1BL</a></td></tr>
+<tr><td>OLED 0,96" SSD1306</td><td colspan="3">Prezzo su amazon.it non rilevato dalla ricerca: cercare «OLED 0.96 SSD1306 I2C» (di solito 3–8 € l'uno, meno nelle confezioni da 3–5).</td></tr>
+<tr><td>Cicalino attivo 5 V 12 mm</td><td colspan="3">Non trovato su amazon.it con queste caratteristiche. In Italia: Winmar, 2 pezzi a € 1,80 (<a href="https://www.winmar.it/prodotto/2pz-buzzer-attivo-con-oscillatore-12mm-3v-5v-cicalino-speaker-piezo-12-mm/">winmar.it</a>); Cariati Elettronica, 1 pezzo a € 0,84 (<a href="https://www.cariatielettronica.eu/it/buzzer/2091-cicalino-buzzer-attivo-12x10-mm-5v-con-oscillatore-integrato.html">cariatielettronica.eu</a>).</td></tr>
+</tbody>
+</table>
+
+<h3>AliExpress</h3>
+<table>
+<thead><tr><th>Componente</th><th>Offerta</th><th class="n">Prezzo</th><th>Link</th></tr></thead>
+<tbody>
+<tr><td>ESP32-S3-DevKitC-1-N8R8</td><td>Prezzo di riferimento indicato da Espressif; le inserzioni attendibili stanno fra $14 e $19</td><td class="n">≈ $15</td><td><a href="https://www.aliexpress.com/item/1005009254940108.html">aliexpress.com/item/1005009254940108</a></td></tr>
+<tr><td>OLED 0,96" SSD1306 4 pin</td><td>1 pezzo, bianco o giallo/blu</td><td class="n">$1,09–2,28</td><td><a href="https://www.aliexpress.com/item/1005004355547926.html">aliexpress.com/item/1005004355547926</a></td></tr>
+<tr><td>Tastiera a membrana 4×4</td><td>1 pezzo</td><td class="n">$1,09–1,42</td><td><a href="https://www.aliexpress.com/w/wholesale-4x4-keypad-matrix.html">ricerca «4x4 keypad matrix»</a></td></tr>
+<tr><td>Pulsante 12 mm PBS-33B</td><td>Confezioni da 5/20/100</td><td class="n">≈ $0,24 l'uno</td><td><a href="https://www.aliexpress.com/w/wholesale-12mm-momentary-push-button.html">ricerca «12mm momentary push button»</a></td></tr>
+<tr><td>Pulsante 12 mm in metallo</td><td>10 pezzi, colori misti</td><td class="n">$7,20</td><td><a href="https://www.aliexpress.com/w/wholesale-12mm-momentary-push-button.html">ricerca «12mm metal push button»</a></td></tr>
+</tbody>
+</table>
+<div class="attenzione">Su AliExpress e Temu compaiono inserzioni «ESP32-S3 N8R8» a meno di 1 $: sono quasi sempre il solo modulo, un'altra variante o un'esca per una variante più cara. Verificare che sia la <b>scheda DevKitC-1</b> completa, con due porte USB-C.</div>
+
+<h3>Temu</h3>
+<p>Le inserzioni esistono, ma la ricerca non ha restituito prezzi verificabili e diverse schede ESP32-S3 risultano fuori produzione o di altra variante (N8R2, N16R8): conviene cercare direttamente nell'app e controllare le caratteristiche.</p>
+<table>
+<thead><tr><th>Componente</th><th>Inserzione trovata</th><th>Link</th></tr></thead>
+<tbody>
+<tr><td>OLED 0,96" SSD1306</td><td>Modulo 128×64, blu, giallo o bianco</td><td><a href="https://www.temu.com/high-resolution-0-96-oled-display-module--128x64-multi-color-options-blue-yellow-white-compatible-with--esp32--low-power-consumption-g-601099658217397.html">temu.com …g-601099658217397</a></td></tr>
+<tr><td>Tastiera a membrana 4×4</td><td>16 tasti, per Arduino</td><td><a href="https://www.temu.com/4-4---16-key-membrane-switch-keypad-for-arduino-4x4--lt00051-g-601099530191976.html">temu.com …g-601099530191976</a></td></tr>
+<tr><td>ESP32-S3</td><td>Solo schede N8R2/N16R8 a doppia USB-C (vanno bene se hanno almeno 8 MB di flash)</td><td><a href="https://www.temu.com/nz/wholesale-esp32-n8r2-wifi-bluetooth-internet-of-things-dual-type-c-development-board-core-board---c-n16r8-for--g-601102031908010.html">temu.com …g-601102031908010</a></td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>4. Costo complessivo</h2>
+<p>Stima per <b>un</b> terminale. Le voci segnate «stima» non sono state rilevate in questa ricerca: sono ordini di grandezza da verificare.</p>
+<table>
+<thead><tr><th>Voce</th><th class="n">Tutto su Amazon.it</th><th class="n">Tutto su AliExpress</th></tr></thead>
+<tbody>
+<tr><td>ESP32-S3-DevKitC-1-N8R8</td><td class="n">€ 22,27</td><td class="n">≈ $15</td></tr>
+<tr><td>OLED 0,96" SSD1306</td><td class="n">≈ € 6 (stima)</td><td class="n">≈ $1,50</td></tr>
+<tr><td>Tastiera 4×4 (quota di una confezione da 5)</td><td class="n">€ 2,60</td><td class="n">≈ $1,20</td></tr>
+<tr><td>3 pulsanti 12 mm</td><td class="n">€ 5,40</td><td class="n">≈ $0,72 (conf. 20: $4,70)</td></tr>
+<tr><td>Cicalino attivo (negozio italiano)</td><td class="n">€ 0,84–1,80</td><td class="n">≈ $0,50 (stima)</td></tr>
+<tr><td>Transistor, resistenze (assortimenti)</td><td class="n">≈ € 8 (stima, kit)</td><td class="n">≈ $2 (stima)</td></tr>
+<tr><td>Cavetti Dupont F-F (40 pezzi)</td><td class="n">≈ € 5 (stima)</td><td class="n">≈ $1,50 (stima)</td></tr>
+<tr><td>Inserti M3 (kit)</td><td class="n">€ 4,69</td><td class="n">≈ $2 (stima)</td></tr>
+<tr><td>Viti M3, M4, dadi, piedini</td><td class="n">≈ € 8 (stima)</td><td class="n">≈ $3 (stima)</td></tr>
+<tr><td>Filamento (~220 g di una bobina da 1 kg)</td><td class="n">≈ € 4–5 (stima)</td><td class="n">≈ $4 (stima)</td></tr>
+<tr><td>Alimentatore USB 5 V e cavo USB-C</td><td class="n">≈ € 10 (stima; spesso già in casa)</td><td class="n">≈ $5 (stima)</td></tr>
+<tr class="totale"><td>Totale indicativo</td><td class="n">≈ € 78–80</td><td class="n">≈ $36 + spedizione</td></tr>
+</tbody>
+</table>
+<p>Gli assortimenti (resistenze, transistor, viti, inserti, cavetti, tastiere in confezione da 5) bastano per più terminali: dal secondo in poi su Amazon.it il costo scende a circa <b>€ 35–40</b> a terminale, soprattutto per la scheda ESP32. Con AliExpress si risparmia molto ma si aspettano 1–3 settimane; un buon compromesso è prendere la <b>scheda ESP32 su Amazon</b> (resi facili, la usate subito per provare il firmware) e il resto su AliExpress.</p>
+
+<h2>5. Consigli per l'acquisto</h2>
+<ul>
+  <li><b>Scheda</b>: dev'essere la <b>DevKitC-1</b> (non «Super Mini», non DevKitM, non la ESP32 «classica» senza S3), con almeno 8 MB di flash. N8R8 o N8 vanno bene entrambe; la PSRAM non serve.</li>
+  <li><b>OLED</b>: SSD1306 a <b>4 pin I²C</b>, non la versione SPI a 7 pin né la 1,3" con SH1106 (servirebbe un altro driver). Verificare l'ordine dei pin stampato sul modulo.</li>
+  <li><b>Tastiera</b>: deve essere <b>4×4</b> (16 tasti, 8 fili): la 4×3 a 7 fili non ha le lettere che servono per scrivere i codici alfanumerici.</li>
+  <li><b>Pulsanti</b>: foro <b>12 mm</b> e contatto <b>NA momentaneo</b>; quelli con LED a 12–24 V vanno bene senza collegare il LED.</li>
+  <li><b>Cicalino</b>: <b>attivo</b>. Il passivo con il firmware attuale non suona.</li>
+  <li>Comprare <b>un pezzo di scorta</b> di OLED e tastiera: costano poco e la membrana si rovina se la si stacca dopo averla incollata.</li>
+</ul>
+
+<h2>6. Attrezzi</h2>
+<ul>
+  <li>Stampante 3D FDM (il progetto Bambu Studio <code>frontale.3mf</code> è già pronto per la Bambu Lab P1S).</li>
+  <li>Saldatore (meglio con punta per inserti a caldo), stagno se si salda invece di usare i cavetti Dupont.</li>
+  <li>Cacciaviti, chiave da 14–16 mm o pinza per i dadi dei pulsanti, tester, calibro.</li>
+  <li>Un computer con il cavo USB-C per caricare il firmware.</li>
+</ul>
+</section>
+
+<section>
+<h2>7. Stampa 3D del contenitore</h2>
+<p>I file sono nella cartella <code>contenitore/</code> del progetto: <code>frontale.stl</code>, <code>guscio-posteriore.stl</code>, <code>supporto-tavolo.stl</code> (già orientati sul piatto), il progetto parametrico <code>contenitore-terminale.mitcad</code>, lo STEP per Fusion 360 e il file per SolidCraft.</p>
+<table>
+<thead><tr><th>Pezzo</th><th>Sul piatto</th><th>Impostazioni consigliate</th></tr></thead>
+<tbody>
+<tr><td>Frontale</td><td>faccia a vista in basso</td><td>Strato 0,2 mm, 3 perimetri, riempimento 25 %, <b>senza supporti</b>. Il piatto liscio dà la finitura del frontale.</td></tr>
+<tr><td>Guscio posteriore</td><td>retro in basso</td><td>Strato 0,2 mm, 3 perimetri, riempimento 20 %, senza supporti (le camere delle asole e la finestra USB sono ponti corti).</td></tr>
+<tr><td>Supporto da tavolo</td><td>di fianco</td><td>Strato 0,2–0,28 mm, 3 perimetri, riempimento 20 %, senza supporti.</td></tr>
+</tbody>
+</table>
+<div class="nota">Prima della stampa definitiva misurare i componenti veri con il calibro. Se qualcosa non torna (posizione del vetro dell'OLED, profondità dei pulsanti, dimensioni della tastiera) si cambia il parametro nel file Mitcad e si rigenerano gli STL: è spiegato in <code>docs/contenitore.md</code>.</div>
+<div class="due">
+  <figure><img src="img/retro.png" alt="Retro"><figcaption>Retro: due asole a chiave (interasse 80 mm) e le sedi delle viti di chiusura</figcaption></figure>
+  <figure><img src="img/supporto.png" alt="Supporto"><figcaption>Sul supporto da tavolo (30°): si aggancia alle stesse asole</figcaption></figure>
+</div>
+
+<h2>8. Collegamenti elettrici</h2>
+<p>Lo schema completo è in <code>docs/schema-elettrico.pdf</code> (sorgente KiCad in <code>schema/</code>). Tutti i collegamenti usano il connettore <b>J1</b> della DevKitC-1, il pettine sul lato sinistro guardando la scheda con le USB in basso.</p>
+<table>
+<thead><tr><th>Da</th><th>GPIO</th><th>Pin DevKitC-1</th><th>A</th></tr></thead>
+<tbody>
+<tr><td>OLED GND / VCC</td><td>—</td><td>J1-22 (GND) / J1-1 (3V3)</td><td>alimentazione a <b>3,3 V</b>, non 5 V</td></tr>
+<tr><td>OLED SDA / SCL</td><td>8 / 9</td><td>J1-12 / J1-15</td><td>bus I²C (le resistenze di pull-up sono già sul modulo)</td></tr>
+<tr><td>Tastiera pin 1–4 (righe)</td><td>4, 5, 6, 7</td><td>J1-4 … J1-7</td><td>uscite</td></tr>
+<tr><td>Tastiera pin 5–8 (colonne)</td><td>15, 16, 17, 18</td><td>J1-8 … J1-11</td><td>ingressi con pull-up interni</td></tr>
+<tr><td>Pulsante ENTRATA</td><td>10</td><td>J1-16</td><td>l'altro terminale a GND</td></tr>
+<tr><td>Pulsante USCITA</td><td>11</td><td>J1-17</td><td>l'altro terminale a GND</td></tr>
+<tr><td>Pulsante BADGE</td><td>12</td><td>J1-18</td><td>l'altro terminale a GND</td></tr>
+<tr><td>Cicalino</td><td>13</td><td>J1-19</td><td>→ 1 kΩ → base del transistor; 10 kΩ fra base e GND; emettitore a GND; collettore al «−» del cicalino; «+» del cicalino a 5 V (J1-21)</td></tr>
+</tbody>
+</table>
+<div class="attenzione"><b>Verificare prima di dare corrente</b>: la numerazione dei pin di J1 indicata qui va confrontata con la serigrafia della propria scheda; l'ordine dei fili della tastiera (righe 1–4, colonne 5–8) è quello dei modelli comuni ma va controllato col tester (premendo un tasto si chiude il contatto fra una riga e una colonna); l'ordine GND/VCC dell'OLED cambia fra i produttori. Un OLED alimentato al contrario si rompe.</div>
+<h3>Prova sul banco, prima del montaggio</h3>
+<ol>
+  <li>Caricare il firmware sulla scheda (capitolo 10) senza nient'altro collegato: sulla console USB deve comparire il menu.</li>
+  <li>Collegare l'OLED: all'accensione mostra la schermata iniziale.</li>
+  <li>Collegare la tastiera: premendo i tasti i caratteri compaiono sul display.</li>
+  <li>Collegare pulsanti e cicalino e provarli.</li>
+</ol>
+
+<h2>9. Montaggio</h2>
+<ol>
+  <li><b>Inserti</b>: con il saldatore a 220–240 °C spingere i 4 inserti M3 nelle torrette del frontale, dritti e a filo.</li>
+  <li><b>OLED</b>: appoggiarlo dall'interno con il vetro nella battuta, i 4 perni nei fori del modulo; fissarlo scaldando appena la punta dei perni o con una goccia di colla a caldo.</li>
+  <li><b>Pulsanti</b>: infilarli dal davanti nei fori da 12 mm e stringere i dadi dal retro (ENTRATA a sinistra, USCITA al centro, BADGE a destra, come le scritte).</li>
+  <li><b>Tastiera</b>: far passare il cavo piatto nella fessura in basso, poi togliere la pellicola e incollarla dentro la scanalatura di riferimento, premendo bene dal centro verso i bordi.</li>
+  <li><b>ESP32</b>: appoggiarla sui due supporti del guscio, fra le guide laterali, con le USB verso la finestra in basso e la battuta dal lato dell'antenna; un quadratino di biadesivo la tiene ferma.</li>
+  <li><b>Cicalino</b>: infilarlo nell'anello sul fianco destro, con il foro verso i forellini di sfogo.</li>
+  <li><b>Cablaggio</b>: collegare tutto come al capitolo 8, tenendo i cavetti lontani dall'antenna (l'estremità della scheda opposta alle USB).</li>
+  <li><b>Chiusura</b>: appoggiare il frontale sul guscio e avvitare le 4 viti M3 × 20 dal retro.</li>
+  <li><b>Fissaggio</b>: a muro, due viti a testa tonda distanti 80 mm in verticale (lasciarle sporgere di circa 3 mm), si infila il terminale e lo si fa scendere; da tavolo, avvitare le viti M4 nel supporto con un dado davanti come distanziale e uno dietro, poi agganciare il terminale allo stesso modo. Il cavo USB esce dal basso: fermarlo con una fascetta nel passaggio sotto il guscio.</li>
+</ol>
+</section>
+
+<section class="pagina schema">
+<figure><img src="img/schema-verticale.png" alt="Schema elettrico"><figcaption>Schema elettrico (KiCad, docs/schema-elettrico.pdf), ruotato per stare nella pagina</figcaption></figure>
+</section>
+
+<section class="pagina">
+<h2>10. Firmware e configurazione</h2>
+<p>Il firmware pronto è nelle release del progetto: <a href="https://github.com/iz0bec/presenze-associazione/releases">github.com/iz0bec/presenze-associazione/releases</a> (file <code>presenze-esp32-….zip</code>). Serve <a href="https://github.com/esp-rs/espflash">espflash</a> (<code>cargo install espflash</code>) o esptool. Collegare la porta USB «UART» della scheda al computer.</p>
+<pre>espflash write-bin 0x0 presenze-esp32-completo-0x0.bin          # prima installazione
+espflash write-bin 0x50000 presenze-esp32-app-0x50000.bin       # aggiornamenti (Wi-Fi e abbinamento restano)
+espflash monitor                                                # console seriale, 115200</pre>
+<p>Dalla console si configura una volta sola (i comandi completi sono in <code>docs/esp32.md</code>):</p>
+<pre>wifi NomeRete PasswordRete
+gestionale https://gestionale.example.org
+nome Ingresso sede
+abbina ga1-…            → mostra l'impronta da confrontare con l'amministratore
+postazioni              → elenco delle postazioni legate al terminale
+postazione sede-ingresso
+prova</pre>
+<h3>Nel gestionale</h3>
+<ol>
+  <li>L'amministratore crea l'<b>invito</b> in <i>Sistema → API</i> (tipo «Integrazione esterna», ambito «Presenze: invio delle letture dei badge»).</li>
+  <li>Dopo <code>abbina</code> confronta l'<b>impronta</b> mostrata dal terminale e <b>attiva</b> il collegamento.</li>
+  <li>Crea la <b>postazione</b> in <i>Presenze → Postazioni</i> e la lega al terminale.</li>
+  <li>Assegna i <b>badge</b> alle persone (o abilita la tessera dell'anno come badge).</li>
+</ol>
+
+<h2>11. Collaudo e messa in servizio</h2>
+<ul>
+  <li><code>prova</code> dalla console: firma valida, scarto dell'orologio di pochi secondi, collegamento «attivo».</li>
+  <li>Una timbratura di prova con un badge assegnato: il display mostra «Ciao …: entrata»; la seconda, dopo qualche minuto, l'uscita.</li>
+  <li>Staccare il Wi-Fi, timbrare: la lettura resta in coda; riattaccarlo: parte da sola.</li>
+  <li>Badge sconosciuto: il display chiede di rivolgersi alla segreteria e il gestionale lo segnala da assegnare.</li>
+  <li>Per le riunioni e l'assemblea dei soci (spunte, deleghe, quorum, convalida) si usa l'<b>app web</b> da smartphone: <code>docs/web.md</code>.</li>
+</ul>
+
+<h2>12. Fonti e note</h2>
+<p class="piccolo">Prezzi e disponibilità rilevati il 30/11/2026 sulle pagine indicate nel capitolo 3 (Amazon.it, AliExpress, Temu, Winmar, Cariati Elettronica) e sul prezzo di riferimento indicato da Espressif per la DevKitC-1 (<a href="https://www.espressif.com/en/products/devkits/esp32-s3-devkitc-1">espressif.com</a>). I prezzi cambiano di giorno in giorno, le offerte dei venditori terzi possono sparire e le spedizioni, i dazi e l'IVA all'importazione non sono compresi. Le voci «stima» non sono state rilevate e servono solo a dare l'ordine di grandezza. Le illustrazioni dei componenti sono disegni schematici realizzati per questo documento; i rendering del contenitore vengono dal progetto Mitcad; lo schema elettrico dal progetto KiCad. Nessun legame commerciale con i venditori citati.</p>
+</section>
+</body>
+</html>
