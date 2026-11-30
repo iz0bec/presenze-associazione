@@ -47,6 +47,7 @@ File in `contenitore/`:
   qualsiasi altro CAD;
 - `contenitore-terminale.sc`: lo stesso STEP salvato in **SolidCraft**;
 - gli STL già orientati sul piatto: `frontale.stl`, `guscio-posteriore.stl`, `supporto-tavolo.stl`.
+- `frontale.3mf`: progetto di Bambu Studio del frontale, pronto per la Bambu Lab P1S.
 
 STEP e SolidCraft contengono i solidi finiti, senza la cronologia né i parametri: dopo una modifica
 nel file Mitcad vanno esportati di nuovo.
