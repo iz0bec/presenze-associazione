@@ -16,6 +16,11 @@
 | `presenze-…-macos-universale.zip` | macOS 11 o successivo, Mac Apple Silicon e Intel |
 | `presenze-…-linux-x86_64.tar.gz` | Linux a 64 bit (serve OpenSSL 3, già presente nelle distribuzioni recenti) |
 | `presenze-esp32-….zip` | firmware del terminale ESP32-S3-DevKitC-1 |
+| `presenze_web-…-py3-none-any.whl` | app web per PC Linux (`pipx install presenze_web-….whl`), da usare con lo smartphone |
+
+App web anche come container: `docker run -d -p 8443:8443 -v presenze-dati:/dati
+ghcr.io/iz0bec/presenze-web:latest` (PIN nel log al primo avvio). Guida:
+[docs/web.md](https://github.com/iz0bec/presenze-associazione/blob/main/docs/web.md).
 
 Ogni archivio dell'applicazione contiene `presenze` (finestra) e `presenze-riga` (riga di comando).
 

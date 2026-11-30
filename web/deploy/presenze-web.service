@@ -1,0 +1,29 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Servizio systemd dell'app web delle presenze su un PC Linux (installata con pipx
+# *              dall'utente «presenze»); si riavvia da solo
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[Unit]
+Description=Presenze web (Gestione Associazione)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=presenze
+Environment=PRESENZE_CARTELLA=/var/lib/presenze-web
+ExecStart=/home/presenze/.local/bin/presenze-web avvia --porta 8443
+Restart=always
+RestartSec=5
+StateDirectory=presenze-web
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

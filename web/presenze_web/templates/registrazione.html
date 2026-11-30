@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{#
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Timbrature: badge, entrata/uscita/automatico, ora diversa, coda e ultime letture
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+#}
+{% block titolo %}Timbrature · Presenze{% endblock %}
+{% block contenuto %}
+{% if errore %}<p class="avviso errore">{{ errore }}</p>{% endif %}
+<form method="post" action="{{ url_for('timbra') }}" class="scheda pila" data-timbra>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="momento" value="">
+  <label for="postazione">Postazione</label>
+  <select id="postazione" name="postazione">
+    {% for p in postazioni %}<option value="{{ p.codice }}" {% if p.codice == scelta %}selected{% endif %}>{{ p.nome }} ({{ p.modo }})</option>
+    {% else %}<option value="">— nessuna postazione: creala in Presenze → Postazioni —</option>{% endfor %}
+  </select>
+  <label for="badge">Numero del badge o della tessera</label>
+  <input id="badge" name="badge" class="grande" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="avvicina il badge o scrivi il numero" autofocus>
+  <div class="pulsanti">
+    {# AUTOMATICO per primo: è quello che parte con Invio (i lettori USB lo mandano dopo il codice) #}
+    <button type="submit" name="verso" value="automatico" class="auto">AUTOMATICO</button>
+    <button type="submit" name="verso" value="entrata" class="entrata">ENTRATA</button>
+    <button type="submit" name="verso" value="uscita" class="uscita">USCITA</button>
+  </div>
+  <div class="riga">
+    <label class="spunta"><input type="checkbox" name="altra_ora" value="1" data-altra-ora> Ora diversa da adesso (di oggi)</label>
+    <input type="time" name="ora" aria-label="Ora" data-ora>
+  </div>
+</form>
+<section class="scheda">
+  <div class="riga spazio">
+    <h2>Ultime letture</h2>
+    <span>In coda: <strong>{{ in_coda }}</strong></span>
+    {% if in_coda %}<form method="post" action="{{ url_for('invia') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="piccolo">Invia ora</button></form>{% endif %}
+  </div>
+  <table>
+    <thead><tr><th>Ora</th><th>Badge</th><th>Esito</th></tr></thead>
+    <tbody>
+    {% for r in registro %}<tr class="{{ 'bene' if r.bene else 'male' }}"><td>{{ r.ora }}</td><td class="mono">{{ r.badge }}</td><td>{{ r.testo }}</td></tr>
+    {% else %}<tr><td colspan="3" class="tenue">Ancora nessuna lettura.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

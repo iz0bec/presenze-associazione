@@ -13,6 +13,15 @@
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **App web** in Python (`web/`, pacchetto `presenze-web`) per un PC Linux o un container, da
+  smartphone o PC remoto: accesso con **PIN** (con freno ai tentativi), HTTPS con certificato
+  creato da sé o proprio, timbrature con coda come il desktop e **foglio presenze delle riunioni**:
+  assemblea dei soci con il suo numero, spunte, deleghe, badge all'ingresso, conteggio con quorum e
+  convalida finale. Serve il gestionale con l'ambito `riunioni:presenze`.
+- Release: pacchetto Python e immagine container `ghcr.io/iz0bec/presenze-web`.
+
 ## [1.0.0] - 2026-11-29
 
 ### Aggiunto

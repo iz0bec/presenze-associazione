@@ -3,8 +3,9 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Integrazione continua su GitHub: test a ogni push; sulle etichette di versione (v*)
-# *              compila l'applicazione desktop (Linux, Windows, macOS universale) e il firmware
-# *              ESP32-S3 e li pubblica nella release
+# *              compila l'applicazione desktop (Linux, Windows, macOS universale), il firmware
+# *              ESP32-S3 e il pacchetto dell'app web e li pubblica nella release; l'immagine
+# *              container dell'app web va su ghcr.io
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -26,6 +27,62 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y libssl-dev libxkbcommon-dev libgl1-mesa-dev libwayland-dev
       - run: cargo test --workspace
+
+  web-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - run: pytest -q
+
+  web:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, web-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build && python -m build web --outdir pacchetto-web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: pacchetto-web/*
+
+  container:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, web-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Etichette dell'immagine
+        id: etichette
+        run: echo "versione=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: web
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/presenze-web:${{ steps.etichette.outputs.versione }}
+            ghcr.io/${{ github.repository_owner }}/presenze-web:latest
 
   linux:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -154,7 +211,7 @@ jobs:
           path: presenze-esp32-*.zip
 
   release:
-    needs: [linux, windows, macos, firmware]
+    needs: [linux, windows, macos, firmware, web]
     runs-on: ubuntu-latest
     permissions:
       contents: write

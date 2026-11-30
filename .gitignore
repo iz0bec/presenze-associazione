@@ -13,3 +13,8 @@ stato-presenze/
 *.tmp
 .DS_Store
 dist/
+web/.venv/
+web/dist/
+*.egg-info/
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{#
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Riunioni convocate di cui tenere il foglio presenze (con il numero dell'assemblea)
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+#}
+{% block titolo %}Riunioni · Presenze{% endblock %}
+{% block contenuto %}
+<h1>Riunioni</h1>
+{% if errore %}<p class="avviso errore">{{ errore }}</p>{% endif %}
+{% for r in riunioni %}
+<a class="scheda voce" href="{{ url_for('riunione', rid=r.id) }}">
+  <span class="etichette">{% if r.assemblea %}<span class="etichetta assemblea">Assemblea dei soci</span>{% endif %}{% if r.straordinaria %}<span class="etichetta">straordinaria</span>{% endif %}{% if r.convalidate_il %}<span class="etichetta chiusa">convalidata</span>{% endif %}</span>
+  <strong>{{ r.titolo }}</strong>
+  {% if r.assemblea and r.numero %}<span class="numero">n. {{ r.numero }}/{{ r.anno }}</span>{% endif %}
+  <span class="tenue">{{ r.quando }} · {{ r.luogo }}</span>
+</a>
+{% else %}
+{% if not errore %}<p class="tenue">Nessuna riunione convocata da ieri a fra due settimane.</p>{% endif %}
+{% endfor %}
+{% endblock %}

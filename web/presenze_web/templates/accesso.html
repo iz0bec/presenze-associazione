@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{#
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Sblocco dell'app web con il PIN
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+#}
+{% block titolo %}Sblocca · Presenze{% endblock %}
+{% block contenuto %}
+<section class="scheda stretta">
+  <h1>Presenze</h1>
+  {% if attesa %}
+  <p class="avviso errore">Troppi tentativi: riprovare fra {{ attesa }} secondi.</p>
+  {% endif %}
+  <form method="post" class="pila">
+    <label for="pin">PIN</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="12" required autofocus class="grande" {% if attesa %}disabled{% endif %}>
+    <button type="submit" class="primario" {% if attesa %}disabled{% endif %}>Sblocca</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Avvio dell'app web con Docker Compose (docker compose up -d)
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+services:
+  presenze-web:
+    image: ghcr.io/iz0bec/presenze-web:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    volumes:
+      - presenze-dati:/dati
+    environment:
+      TZ: Europe/Rome
+      # PIN iniziale (solo se non ce n'è già uno); senza, ne crea uno e lo scrive nel log
+      # PRESENZE_PIN: "246810"
+      # certificato proprio al posto di quello creato da sé (file montati in /dati)
+      # PRESENZE_CERTIFICATO: /dati/certificato.pem
+      # PRESENZE_CHIAVE: /dati/chiave.pem
+
+volumes:
+  presenze-dati:

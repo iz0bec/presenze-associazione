@@ -1,0 +1,46 @@
+# ******************************************************
+# * Progetto:    Presenze Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Pacchetto Python dell'app web delle presenze (pip/pipx install, container)
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "presenze-web"
+description = "Presenze per Gestione Associazione: app web da smartphone o PC remoto (timbrature e riunioni)"
+readme = "README.md"
+license = "CC0-1.0"
+authors = [{ name = "Bartolomeo Santoro aka IZ0BEC", email = "info@iz0bec.info" }]
+requires-python = ">=3.10"
+dynamic = ["version"]
+dependencies = [
+    "cryptography>=42",
+    "flask>=3.0",
+    "cheroot>=10.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+presenze-web = "presenze_web.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/iz0bec/presenze-associazione"
+
+[tool.setuptools.dynamic]
+version = { attr = "presenze_web.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["presenze_web*"]
+
+[tool.setuptools.package-data]
+presenze_web = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

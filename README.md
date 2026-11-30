@@ -18,13 +18,15 @@ Strumenti per registrare **entrate e uscite** dei volontari nel modulo **Presenz
 | Parte | Cosa fa |
 |---|---|
 | [`desktop/`](desktop/) | **Applicazione desktop** (Windows, macOS, Linux): l'operatore al banco registra a mano entrate e uscite digitando il numero del badge o della tessera, anche con un'ora passata; utile anche per **provare** la funzione presenze. Con un lettore USB «a tastiera» diventa un lettore di badge. Comprende `presenze-riga`, la stessa cosa da riga di comando. |
+| [`web/`](web/) | **App web** in Python per un PC Linux o un container, da usare con lo **smartphone** o un PC remoto, protetta da **PIN** e in HTTPS: le stesse timbrature del desktop e il **foglio presenze delle riunioni** (assemblea dei soci con il suo numero, spunte, deleghe, badge all'ingresso, quorum, convalida). Guida: [docs/web.md](docs/web.md). |
 | [`esp32/`](esp32/) | **Terminale ESP32-S3** da parete: display OLED, tastiera a matrice 4×4 alfanumerica, pulsanti rapidi ENTRATA / USCITA / BADGE, cicalino; Wi-Fi, ora da internet, coda nella memoria del dispositivo. |
 | [`ga-api/`](ga-api/) | Libreria Rust del protocollo, comune alle due: firma, cifratura, abbinamento con invito, coda. I test la confrontano bit per bit con l'implementazione di riferimento del gestionale. |
 | [`dispositivo/`](dispositivo/) | Logica del terminale senza hardware (tastiera, schermate, stati), collaudata sul computer. |
 
-Per riservatezza l'API non manda ai dispositivi l'elenco delle persone: si registra con il **numero
+Per riservatezza l'API non manda ai lettori l'elenco delle persone: si registra con il **numero
 del badge** (o della tessera dell'anno, se il gestionale lo ammette) e il gestionale risponde con il
-nome per conferma («Ciao Mario: entrata alle 9:02»).
+nome per conferma («Ciao Mario: entrata alle 9:02»). Solo l'app web, se l'amministratore le dà
+l'ambito **Riunioni: foglio presenze**, riceve (cifrati) i nomi degli aventi diritto delle riunioni.
 
 ## Prima di cominciare: il gestionale
 
@@ -42,6 +44,17 @@ Ogni dispositivo è un collegamento a sé: se uno si perde, si revoca solo quell
 Si scarica dalle [release](https://github.com/iz0bec/presenze-associazione/releases) oppure si
 compila: `cargo build --release -p presenze-desktop` (Rust stabile; su Linux servono i pacchetti di
 sviluppo di OpenSSL e di X11/Wayland). Guida: [docs/desktop.md](docs/desktop.md).
+
+## App web (smartphone o PC remoto)
+
+```bash
+pipx install "git+https://github.com/iz0bec/presenze-associazione#subdirectory=web" && presenze-web
+# oppure
+docker run -d -p 8443:8443 -v presenze-dati:/dati ghcr.io/iz0bec/presenze-web:latest
+```
+
+Poi `https://<ip-del-pc>:8443/` dallo smartphone, con il PIN scritto nel log al primo avvio. Guida:
+[docs/web.md](docs/web.md).
 
 ## Terminale ESP32
 

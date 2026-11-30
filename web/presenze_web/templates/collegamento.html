@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{#
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Collegamento al gestionale (abbinamento con invito, prova, cancellazione) e PIN
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+#}
+{% block titolo %}Collegamento · Presenze{% endblock %}
+{% block contenuto %}
+<h1>Collegamento al gestionale</h1>
+{% if abbinato %}
+<section class="scheda">
+  <dl>
+    <dt>Gestionale</dt><dd>{{ config.nome_gestionale }}</dd>
+    <dt>Indirizzo</dt><dd class="mono">{{ config.url }}</dd>
+    <dt>Nome di questo dispositivo</dt><dd>{{ config.nome }}</dd>
+    <dt>Impronta</dt><dd class="mono">{{ config.impronta }}</dd>
+  </dl>
+  <form method="post" action="{{ url_for('prova') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Prova il collegamento</button></form>
+</section>
+{% else %}
+<form method="post" action="{{ url_for('abbina') }}" class="scheda pila">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="url">Indirizzo del gestionale</label>
+  <input id="url" name="url" type="url" required placeholder="https://gestionale.example.org" value="{{ config.url or '' }}">
+  <label for="nome">Nome di questo dispositivo</label>
+  <input id="nome" name="nome" required value="{{ config.nome or 'Tablet della segreteria' }}">
+  <label class="spunta"><input type="checkbox" name="consenti_http" value="1" {% if config.consenti_http %}checked{% endif %}> Consenti http:// (solo per prove)</label>
+  <label for="invito">Codice d'invito</label>
+  <input id="invito" name="invito" required placeholder="ga1-… da Sistema → API" autocomplete="off">
+  <button type="submit" class="primario">Abbina</button>
+  <p class="tenue">L'amministratore crea l'invito in Sistema → API (tipo «Integrazione esterna»; ambiti «Presenze: invio delle letture dei badge» e, per le riunioni, «Riunioni: foglio presenze»), poi confronta l'impronta e attiva il collegamento; infine crea la postazione in Presenze → Postazioni.</p>
+</form>
+{% endif %}
+
+<details class="scheda">
+  <summary>Cambia il PIN</summary>
+  <form method="post" action="{{ url_for('cambia_pin') }}" class="pila">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="attuale">PIN attuale</label><input id="attuale" name="attuale" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <label for="nuovo">PIN nuovo (da 4 a 12 cifre)</label><input id="nuovo" name="nuovo" type="password" inputmode="numeric" pattern="[0-9]{4,12}" autocomplete="new-password" required>
+    <label for="ripeti">Ripeti il PIN nuovo</label><input id="ripeti" name="ripeti" type="password" inputmode="numeric" pattern="[0-9]{4,12}" autocomplete="new-password" required>
+    <button type="submit">Cambia il PIN</button>
+    <p class="tenue">Chi è collegato con il vecchio PIN deve sbloccare di nuovo.</p>
+  </form>
+</details>
+
+<details class="scheda">
+  <summary>Ricomincia da capo</summary>
+  <form method="post" action="{{ url_for('azzera') }}" class="pila">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p>Cancella chiavi e collegamento di questo dispositivo (le letture in coda vanno perse). Poi l'amministratore revoca il vecchio collegamento.</p>
+    <label for="conferma">Scrivere CANCELLA per confermare</label>
+    <input id="conferma" name="conferma" autocomplete="off">
+    <button type="submit" class="uscita">Cancella il collegamento</button>
+  </form>
+</details>
+{% endblock %}

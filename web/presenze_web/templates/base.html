@@ -1,0 +1,41 @@
+<!doctype html>
+{#
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Struttura comune delle pagine dell'app web (barra, messaggi, piè di pagina)
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+#}
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c783c">
+  <title>{% block titolo %}Presenze{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}?v={{ versione }}">
+  <script src="{{ url_for('static', filename='app.js') }}?v={{ versione }}" defer></script>
+</head>
+<body>
+{% if session.dentro %}
+<header class="barra">
+  <a class="marchio" href="{{ url_for('registrazione') }}">Presenze</a>
+  <nav>
+    <a href="{{ url_for('registrazione') }}" {% if request.endpoint == 'registrazione' %}aria-current="page"{% endif %}>Timbrature</a>
+    <a href="{{ url_for('riunioni') }}" {% if request.endpoint in ('riunioni', 'riunione') %}aria-current="page"{% endif %}>Riunioni</a>
+    <a href="{{ url_for('collegamento') }}" {% if request.endpoint == 'collegamento' %}aria-current="page"{% endif %}>Collegamento</a>
+  </nav>
+  <form method="post" action="{{ url_for('esci') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="piccolo" type="submit" title="Blocca con il PIN">Blocca</button></form>
+</header>
+{% endif %}
+<main>
+  {% for tipo, testo in get_flashed_messages(with_categories=true) %}
+  <p class="avviso {{ tipo }}" role="status">{{ testo }}</p>
+  {% endfor %}
+  {% block contenuto %}{% endblock %}
+</main>
+<footer>{% if gestionale %}{{ gestionale }} · {% endif %}Presenze web {{ versione }}</footer>
+</body>
+</html>

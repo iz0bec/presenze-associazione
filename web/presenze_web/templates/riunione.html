@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{#
+******************************************************
+* Progetto:    Presenze Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Foglio presenze di una riunione: numero dell'assemblea, conteggio e quorum, badge,
+*              spunte e deleghe con ricerca, convalida finale
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+#}
+{% block titolo %}{{ r.titolo }} · Presenze{% endblock %}
+{% block contenuto %}
+<section class="scheda">
+  <p class="etichette">{% if r.assemblea %}<span class="etichetta assemblea">Assemblea dei soci</span>{% endif %}{% if r.straordinaria %}<span class="etichetta">straordinaria</span>{% endif %}{% if convalidata %}<span class="etichetta chiusa">convalidata</span>{% endif %}</p>
+  <h1>{{ r.titolo }}</h1>
+  {% if r.assemblea and r.numero %}<p class="numero grande">Assemblea n. {{ r.numero }}/{{ r.anno }}</p>{% endif %}
+  <p class="tenue">{{ quando }} · {{ r.luogo }}</p>
+  {% if quorum %}
+  <div class="conteggio {{ 'valido' if quorum.valido else 'mancante' }}" data-conteggio>
+    <div><span class="cifra">{{ quorum.intervenuti }}</span> presenti</div>
+    {% if deleghe %}<div><span class="cifra">{{ quorum.rappresentati }}</span> per delega</div>{% endif %}
+    <div><span class="cifra">{{ quorum.totale }}</span> su {{ quorum.aventi_diritto }} aventi diritto al voto</div>
+    <div class="esito-quorum">{{ convocazione|capitalize }} convocazione: {% if quorum.percentuale %}servono {{ quorum.richiesto }}{% else %}valida con qualsiasi numero{% endif %} — quorum {{ 'raggiunto' if quorum.valido else 'non raggiunto' }}</div>
+  </div>
+  {% endif %}
+  {% if convalidata %}<p class="avviso">Foglio presenze convalidato il {{ convalidata_il }}{% if r.convalidate_da %} da {{ r.convalidate_da }}{% endif %}: non si modifica più (si riapre dal gestionale).</p>{% endif %}
+</section>
+
+{% if not convalidata %}
+<form method="post" action="{{ url_for('badge_riunione', rid=r.id) }}" class="scheda riga">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="badge" class="grande largo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="badge o tessera all'ingresso" aria-label="Badge" autofocus>
+  <button type="submit" class="primario">Segna</button>
+</form>
+{% endif %}
+
+<section class="scheda">
+  <input type="search" class="largo" placeholder="Cerca un nome o un numero di socio" aria-label="Cerca" data-cerca="#presenze">
+  <ul id="presenze" class="presenze">
+  {% for p in presenze %}
+    <li id="p{{ p.id }}" class="stato-{{ p.stato }}" data-testo="{{ (p.descrizione ~ ' ' ~ p.qualifica)|lower }}">
+      <div class="chi">
+        <strong>{{ p.descrizione }}</strong>{% if p.deleghe_ricevute %} <span class="etichetta">+{{ p.deleghe_ricevute }} delega{{ 'he' if p.deleghe_ricevute > 1 else '' }}</span>{% endif %}
+        <span class="tenue">{{ p.qualifica }}{% if not p.vota %} · senza diritto di voto{% endif %}{% if p.stato == 'delega' %} · delega a {{ p.nome_delegato }}{% endif %}</span>
+      </div>
+      {% if convalidata %}
+      <span class="etichetta">{{ stati_brevi[p.stato] }}</span>
+      {% else %}
+      <form method="post" action="{{ url_for('segna', rid=r.id) }}" class="stati">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="presenza" value="{{ p.id }}">
+        <button type="submit" name="stato" value="presente" class="presente" {% if p.stato == 'presente' %}aria-pressed="true"{% endif %}>Presente</button>
+        {% if collegamento %}<button type="submit" name="stato" value="collegato" {% if p.stato == 'collegato' %}aria-pressed="true"{% endif %}>Collegato</button>{% endif %}
+        <button type="submit" name="stato" value="giustificato" {% if p.stato == 'giustificato' %}aria-pressed="true"{% endif %}>Giustificato</button>
+        <button type="submit" name="stato" value="assente" {% if p.stato == 'assente' %}aria-pressed="true"{% endif %}>Assente</button>
+        {% if deleghe and p.vota and not p.intervenuto %}
+        <span class="delega">
+          <select name="delegato" aria-label="Delegato di {{ p.descrizione }}">
+            <option value="">delega a…</option>
+            {% for d in intervenuti %}{% if d.id != p.id %}<option value="{{ d.id }}" {% if d.id == p.delegato %}selected{% endif %}>{{ d.descrizione }}</option>{% endif %}{% endfor %}
+          </select>
+          <button type="submit" name="stato" value="delega" {% if p.stato == 'delega' %}aria-pressed="true"{% endif %}>Delega</button>
+        </span>
+        {% endif %}
+      </form>
+      {% endif %}
+    </li>
+  {% else %}
+    <li class="tenue">Nessun avente diritto.</li>
+  {% endfor %}
+  </ul>
+</section>
+
+{% if not convalidata and presenze %}
+<form method="post" action="{{ url_for('convalida', rid=r.id) }}" class="scheda pila" data-conferma="Convalidare il foglio presenze? Dopo non si potrà più modificare da qui.">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit" class="primario">Convalida le presenze</button>
+  <p class="tenue">Chiude il foglio: presenti {{ quorum.intervenuti if quorum else 0 }}{% if deleghe %}, deleghe {{ quorum.rappresentati if quorum else 0 }}{% endif %}. Si riapre solo dal gestionale.</p>
+</form>
+{% endif %}
+<p><a href="{{ url_for('riunioni') }}">← Tutte le riunioni</a></p>
+{% endblock %}
