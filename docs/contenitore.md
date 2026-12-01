@@ -61,10 +61,16 @@ STEP esportati di nuovo):
   guscio; la testa (`PegHeadD` = 7,6 mm, alta `PegHeadH` = 2,4 mm) entra nella camera dell'asola. Il
   terminale si aggancia come a muro: si appoggiano gli ingressi delle asole sulle teste, si spinge e lo
   si fa scendere di 9 mm finché il fondo poggia sul dente.
+- **Alimentazione con batteria tampone** (facoltativa): nel guscio una **culla per una LiPo piatta 102050**
+  sul fianco sinistro (`BatT` × `BatW` × `BatL`, sponde alte `CradleH`), le **sponde per il modulo di
+  carica USB-C** (tipo IP5306, `ModX` × `ModY`) sul fianco destro con la **finestra per la sua USB-C**,
+  che fa da presa esterna, e il **foro Ø 6,3 mm per l'interruttore** MTS-102 (`SwY`, `SwZ`). La 103450
+  da 2000 mAh non entra nel guscio di questa misura (servirebbero circa 34 mm in una direzione dove ce
+  ne sono 23-24): per usarla bisogna allargare il contenitore. Le misure del modulo cambiano da un
+  venditore all'altro: verificarle col calibro e aggiornare i parametri prima di stampare il guscio.
 
 Il file `contenitore-terminale.sc` (SolidCraft) è ancora quello della prima versione: per SolidCraft o
-altri CAD usare lo STEP. Frontale e supporto si possono ristampare subito; il guscio posteriore cambierà
-ancora per l'alimentazione con batteria tampone (interruttore, presa esterna, batteria), in progettazione.
+altri CAD usare lo STEP. Il guscio posteriore va stampato dopo aver verificato le misure del modulo di carica comprato.
 
 ## Prima versione del progetto (29/11/2026)
 
