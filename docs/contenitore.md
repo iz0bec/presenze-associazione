@@ -53,12 +53,14 @@ STEP esportati di nuovo):
   battuta del vetro).
 - **Scritta sul retro**: «IZ0BEC» e «progetto libero · iz0bec.info» incise per 0,6 mm
   (`RetroTextDepth`), fra le due asole a chiave; si stampano sul piatto senza supporti.
-- **Supporto da tavolo con perni**: al posto delle due viti M4 con i dadi, due **perni a fungo** alle
-  quote delle asole a chiave (gambo `PegD` = 3,9 mm, testa `PegHeadD` = 7,6 mm alta `PegHeadH` = 2,4 mm).
-  Il terminale si aggancia come a muro: si appoggiano gli ingressi delle asole sulle teste, si spinge e
-  lo si fa scendere di 9 mm finché il fondo poggia sul dente. Il supporto si stampa ancora di fianco: i
-  perni escono in orizzontale, conviene controllare nell'anteprima del slicer il sotto delle teste
-  (eventualmente un supporto «ad albero» solo lì).
+- **Supporto da tavolo con perni a incastro**: al posto delle due viti M4 con i dadi, due **perni a
+  fungo** da stampare a parte (`perno-supporto.stl`, due copie), con la testa sul piatto: niente supporti
+  di stampa, né per i perni né per il supporto, che ha solo due fori orizzontali Ø 4 mm alle quote delle
+  asole a chiave. Il perno ha un gambo unico (`PegD` = 3,9 mm) che si infila a pressione nel foro del
+  supporto (gioco `PegFit` = 0,15 mm; se resta lasco, una goccia di colla) e sporge quanto il fondo del
+  guscio; la testa (`PegHeadD` = 7,6 mm, alta `PegHeadH` = 2,4 mm) entra nella camera dell'asola. Il
+  terminale si aggancia come a muro: si appoggiano gli ingressi delle asole sulle teste, si spinge e lo
+  si fa scendere di 9 mm finché il fondo poggia sul dente.
 
 Il file `contenitore-terminale.sc` (SolidCraft) è ancora quello della prima versione: per SolidCraft o
 altri CAD usare lo STEP. Frontale e supporto si possono ristampare subito; il guscio posteriore cambierà
@@ -72,7 +74,7 @@ File in `contenitore/`:
 - `contenitore-terminale.step`: i tre pezzi in STEP, per **Fusion 360** (File → Apri / Carica) e
   qualsiasi altro CAD;
 - `contenitore-terminale.sc`: lo stesso STEP salvato in **SolidCraft**;
-- gli STL già orientati sul piatto: `frontale.stl`, `guscio-posteriore.stl`, `supporto-tavolo.stl`.
+- gli STL già orientati sul piatto: `frontale.stl`, `guscio-posteriore.stl`, `supporto-tavolo.stl` e (dal 01/12/2026) `perno-supporto.stl`, da stampare in due copie.
 - `frontale.3mf`: progetto di Bambu Studio del frontale, pronto per la Bambu Lab P1S.
 
 STEP e SolidCraft contengono i solidi finiti, senza la cronologia né i parametri: dopo una modifica
