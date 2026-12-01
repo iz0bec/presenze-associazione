@@ -38,6 +38,32 @@ Scelte (29/11/2026): **OLED 0,96" SSD1306**, **tastiera 4×4 a membrana adesiva*
   per adattarlo ai moduli reali.
 - Esportazione **STL** di ogni parte in `contenitore/`.
 
+## Correzioni dopo il primo montaggio (01/12/2026)
+
+Il primo terminale stampato e montato ha mostrato alcuni problemi, corretti nel file Mitcad (STL, 3MF e
+STEP esportati di nuovo):
+
+- **ESP32 più alto di 1 mm** (`EspLift` da 11 a 12 mm): le USB-C restavano circa 1 mm sotto la finestra
+  di uscita. La finestra resta dov'era: la sua quota ora dipende da `EspUsbZ` (centro delle USB-C sopra
+  il circuito, 0,6 mm) e non più solo dall'altezza dei supporti.
+- **Sede del display**: le saldature del connettore a 4 pin e la piega del flat del vetro impedivano al
+  modulo OLED di appoggiare. Nel frontale, dall'interno, una tasca per le saldature lungo il bordo alto
+  del modulo (`OledPinW` × `OledPinH`, profonda `OledPinDepth` = 2 mm: restano 0,4 mm di frontale) e due
+  scarichi per la piega del flat sopra e sotto il vetro (`OledFlexW` × `OledFlexH`, profondi come la
+  battuta del vetro).
+- **Scritta sul retro**: «IZ0BEC» e «progetto libero · iz0bec.info» incise per 0,6 mm
+  (`RetroTextDepth`), fra le due asole a chiave; si stampano sul piatto senza supporti.
+- **Supporto da tavolo con perni**: al posto delle due viti M4 con i dadi, due **perni a fungo** alle
+  quote delle asole a chiave (gambo `PegD` = 3,9 mm, testa `PegHeadD` = 7,6 mm alta `PegHeadH` = 2,4 mm).
+  Il terminale si aggancia come a muro: si appoggiano gli ingressi delle asole sulle teste, si spinge e
+  lo si fa scendere di 9 mm finché il fondo poggia sul dente. Il supporto si stampa ancora di fianco: i
+  perni escono in orizzontale, conviene controllare nell'anteprima del slicer il sotto delle teste
+  (eventualmente un supporto «ad albero» solo lì).
+
+Il file `contenitore-terminale.sc` (SolidCraft) è ancora quello della prima versione: per SolidCraft o
+altri CAD usare lo STEP. Frontale e supporto si possono ristampare subito; il guscio posteriore cambierà
+ancora per l'alimentazione con batteria tampone (interruttore, presa esterna, batteria), in progettazione.
+
 ## Prima versione del progetto (29/11/2026)
 
 File in `contenitore/`:
