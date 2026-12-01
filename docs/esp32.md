@@ -40,6 +40,23 @@ Schema elettrico completo, con i numeri dei pin del connettore J1 della DevKitC-
 Lo genera `schema/genera_schema.py`: se cambiano i GPIO, si aggiorna lo script e si rigenerano lo
 schema e il PDF (i comandi sono in testa allo script).
 
+### Batteria tampone (facoltativa)
+
+Una LiPo piatta 102050 con protezione (BT1) sul modulo di carica USB-C tipo IP5306 (U2): la USB-C del
+modulo, sul fianco destro del contenitore, è la presa di alimentazione; l'uscita 5 V del modulo passa
+dall'interruttore MTS-102 (SW4) e arriva al pin **5V** dell'ESP32 (J1-21), il negativo a GND. Senza
+rete il terminale resta acceso alcune ore (stima: 5-6 con 1000 mAh). **Prima di programmare l'ESP32
+dalla sua USB spegnere SW4**, per non mettere insieme due alimentazioni. È nello schema elettrico
+(revisione 2) e nel contenitore (vedi [contenitore.md](contenitore.md)).
+
+## Da fare
+
+- **Lettore RFID dei badge**: oggi il numero si digita dopo BADGE. Da scegliere il tipo di badge
+  (13,56 MHz MIFARE/NFC con PN532 sull'I²C dell'OLED, senza GPIO in più; RC522 su SPI; 125 kHz EM4100
+  con RDM6300 su seriale), poi: lettura nel firmware (la lettura avvia la timbratura con il verso
+  scelto), schema elettrico, sede dell'antenna nel contenitore lontano dalla tastiera, distinta dei
+  materiali.
+
 ## Compilazione e caricamento
 
 Senza compilare: nelle [release](https://github.com/iz0bec/presenze-associazione/releases) c'è

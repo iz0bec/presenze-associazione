@@ -89,6 +89,22 @@ bz_gfx = circ(0, 0, g(2)) + f'(text "+" (at {g(-1.5)} {g(2.5)} 0) {F})'
 bz_pins = [pin("1", "+", 0, g(4), 270, g(2)), pin("2", "-", 0, g(-4), 90, g(2))]
 syms.append(libsym("Buzzer", "BZ", "Buzzer", bz_gfx, bz_pins, (g(4), g(1)), (g(4), g(-1)), True, False))
 
+# Alimentazione con batteria tampone (facoltativa)
+bt_gfx = poly([(g(-2), g(0.6)), (g(2), g(0.6))], w=0.508) + poly([(g(-1), g(-0.6)), (g(1), g(-0.6))], w=0.508) + \
+    f'(text "+" (at {g(-2.5)} {g(1.8)} 0) {F})'
+bt_pins = [pin("1", "+", 0, g(4), 270, g(3.4)), pin("2", "-", 0, g(-4), 90, g(3.4))]
+syms.append(libsym("LiPo", "BT", "LiPo", bt_gfx, bt_pins, (g(4), g(1)), (g(4), g(-1)), True, False))
+
+mod_pins = [pin("1", "BAT+", g(-14), g(2), 0, g(2)), pin("2", "BAT-", g(-14), g(-2), 0, g(2)),
+            pin("3", "OUT+", g(14), g(2), 180, g(2)), pin("4", "OUT-", g(14), g(-2), 180, g(2))]
+mod_gfx = rect(g(-12), g(5), g(12), g(-5)) + \
+    f'(text "IP5306\\nUSB-C" (at 0 0 0) {F})'
+syms.append(libsym("MOD_CARICA", "U", "Modulo di carica USB-C", mod_gfx, mod_pins, (0, g(6)), (0, g(-6))))
+
+sws_gfx = circ(g(-1.5), 0, 0.5) + circ(g(1.5), 0, 0.5) + poly([(g(-1.1), g(0.3)), (g(1.5), g(1.6))])
+sws_pins = [pin("1", "1", g(-4), 0, 0, g(2)), pin("2", "2", g(4), 0, 180, g(2))]
+syms.append(libsym("SW_SPST", "SW", "SW_SPST", sws_gfx, sws_pins, (0, g(3)), (0, g(-2)), True, True))
+
 # ---------------- istanze ----------------
 items = []
 pin_offsets = {}  # lib -> {num: (x,y)} in coordinate del simbolo (Y in su)
@@ -101,6 +117,7 @@ def reg(name, pins_src):
     pin_offsets[name] = d
 reg("ESP32-S3-DevKitC-1", esp_pins); reg("OLED_SSD1306", oled_pins); reg("KEYPAD_4x4", kp_pins)
 reg("SW_Push", sw_pins); reg("R", r_pins); reg("NPN", q_pins); reg("Buzzer", bz_pins)
+reg("LiPo", bt_pins); reg("MOD_CARICA", mod_pins); reg("SW_SPST", sws_pins)
 
 def place(lib, ref, value, x, y, ref_dxy=None, val_dxy=None, left=False):
     nums = pin_offsets[lib]
@@ -187,6 +204,19 @@ wire((round(r2["1"][0], 4), round(qy + g(3), 4)), r2["1"])
 p = r2["2"]; e = (round(p[0] + g(2), 4), p[1]); wire(p, e); label("GND", e, "r")
 items.append(f'(junction (at {bnode[0]} {bnode[1]}) (diameter 0) (color 0 0 0 0) (uuid "{U()}"))')
 
+# Alimentazione con batteria tampone: BT1 -> U2 (carica e 5 V) -> SW4 -> +5V dell'ESP32
+text("Batteria tampone (facoltativa)", g(170), g(24), 1.5, True)
+bt = place("LiPo", "BT1", "LiPo 102050", g(172), g(40), (g(3), -g(1)), (g(3), g(1)), True)
+p = bt["1"]; e = (p[0], round(p[1] - g(2), 4)); wire(p, e); label("BAT+", e, "r")
+p = bt["2"]; e = (p[0], round(p[1] + g(2), 4)); wire(p, e); label("BAT-", e, "r")
+u2 = place("MOD_CARICA", "U2", "Modulo di carica USB-C (IP5306)", g(205), g(40), (0, -g(7)), (0, g(7)))
+for n, net, side in (("1", "BAT+", "l"), ("2", "BAT-", "l"), ("3", "5V_BATT", "r"), ("4", "GND", "r")):
+    p = u2[n]; d = -g(2) if side == "l" else g(2)
+    e = (round(p[0] + d, 4), p[1]); wire(p, e); label(net, e, side)
+sw4 = place("SW_SPST", "SW4", "Interruttore MTS-102", g(205), g(58), (0, -g(3)), (0, g(2)))
+p = sw4["1"]; e = (round(p[0] - g(2), 4), p[1]); wire(p, e); label("5V_BATT", e, "l")
+p = sw4["2"]; e = (round(p[0] + g(2), 4), p[1]); wire(p, e); label("+5V", e, "r")
+
 # Note e tabella
 text("Collegamenti (GPIO = firmware esp32/src/pin.rs)", g(10), g(102), 1.5, True)
 rows = [("Funzione", "GPIO", "Pin DevKitC-1", "Destinazione"),
@@ -199,7 +229,8 @@ rows = [("Funzione", "GPIO", "Pin DevKitC-1", "Destinazione"),
         ("Pulsante BADGE", "12", "J1-18", "SW3, altro capo a GND"),
         ("Cicalino", "13", "J1-19", "R1 -> base di Q1"),
         ("Alimentazione cicalino", "-", "J1-21 (5V)", "BZ1 +"),
-        ("Console e alimentazione", "43 / 44", "USB «UART»", "PC o alimentatore USB 5 V")]
+        ("Console e alimentazione", "43 / 44", "USB «UART»", "PC o alimentatore USB 5 V"),
+        ("Batteria tampone", "-", "J1-21 / J1-22", "BT1 -> U2 -> SW4 -> 5V; U2 OUT- a GND")]
 for col, cx in enumerate((10, 34, 42, 56)):
     text("\n".join(r[col] for r in rows), g(cx), g(105), 1.27, False)
 note = """Note
@@ -208,12 +239,15 @@ note = """Note
 - I moduli OLED SSD1306 hanno già le resistenze di pull-up sull'I²C: alimentarlo a 3,3 V, non a 5 V.
 - L'ordine dei fili della tastiera (righe 1-4, colonne 5-8) è quello dei modelli comuni: verificarlo col tester.
 - I numeri J1-n sono quelli del connettore a sinistra della ESP32-S3-DevKitC-1 (USB in basso): controllare la serigrafia.
-- R2 tiene spento il cicalino mentre la scheda si avvia; il cicalino è facoltativo."""
+- R2 tiene spento il cicalino mentre la scheda si avvia; il cicalino è facoltativo.
+- Batteria tampone (facoltativa): la USB-C di U2, sul fianco del contenitore, è la presa di alimentazione; U2 carica BT1 e
+  dà 5 V anche senza rete. Con SW4 acceso alimenta l'ESP32 dal pin 5V: prima di programmarlo dalla sua USB spegnere SW4.
+- BT1 deve avere il circuito di protezione; rispettare la polarità BAT+/BAT- del modulo."""
 text(note, g(10), g(129), 1.27)
 
 out = f'''(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "{ROOT}") (paper "A4")
-(title_block (title "Terminale presenze - schema elettrico") (date "2026-11-29") (rev "1")
-  (company "Presenze Associazione") (comment 1 "ESP32-S3-DevKitC-1, OLED SSD1306, tastiera 4x4, 3 pulsanti, cicalino")
+(title_block (title "Terminale presenze - schema elettrico") (date "2026-12-01") (rev "2")
+  (company "Presenze Associazione") (comment 1 "ESP32-S3-DevKitC-1, OLED SSD1306, tastiera 4x4, 3 pulsanti, cicalino, batteria tampone")
   (comment 2 "Bartolomeo Santoro aka IZ0BEC - CC0 1.0"))
 (lib_symbols
 {chr(10).join(syms)}
