@@ -102,6 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (mio.fermo) return ferma();
       video.srcObject = mio.flusso;
+      esito.textContent = "Cerco il QR… tienilo dentro il riquadro, a 15-30 cm dalla fotocamera.";
       const tela = document.createElement("canvas");
       const ctx = tela.getContext("2d", { willReadFrequently: true });
       const letto = (testo) => {

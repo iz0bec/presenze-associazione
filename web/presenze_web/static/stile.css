@@ -108,4 +108,7 @@ p.numero { margin: 0 0 4px; }
 }
 /* lettura del QR con la fotocamera */
 button.qr { width: 100%; }
-.lettore-qr video { width: 100%; max-height: 50vh; border-radius: 8px; border: 1px solid var(--bordo); background: #000; }
+.video-qr { position: relative; overflow: hidden; border-radius: 8px; background: #000; }
+.video-qr video { display: block; width: 100%; max-height: 50vh; object-fit: cover; }
+.video-qr .mirino { position: absolute; top: 50%; left: 50%; width: 55%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border: 3px solid rgba(255, 255, 255, .9); border-radius: 12px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .35); pointer-events: none; }
