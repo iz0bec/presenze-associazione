@@ -15,8 +15,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1c783c">
   <title>{% block titolo %}Presenze{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='stile.css') }}?v={{ versione }}">
-  <script src="{{ url_for('static', filename='app.js') }}?v={{ versione }}" defer></script>
+  <link rel="stylesheet" href="{{ statico('stile.css') }}">
+  <script src="{{ statico('app.js') }}" defer></script>
 </head>
 <body>
 {% if session.dentro %}

@@ -9,6 +9,7 @@
 # ******************************************************
 from __future__ import annotations
 
+import hashlib
 import secrets
 import threading
 from collections import deque
@@ -69,11 +70,24 @@ def crea_app(lettore, accesso, archivio, *, sicuro=False, durata_ore=12, svuota_
             risposta.headers["Strict-Transport-Security"] = "max-age=31536000"
         return risposta
 
+    impronte = {}
+
+    def statico(nome):
+        """Indirizzo del file statico con l'impronta del contenuto: dopo un aggiornamento il
+        browser riscarica CSS e JS anche se il numero di versione non è cambiato."""
+        if nome not in impronte:
+            try:
+                with app.open_resource(f"static/{nome}") as f:
+                    impronte[nome] = hashlib.sha256(f.read()).hexdigest()[:12]
+            except OSError:
+                impronte[nome] = __version__
+        return url_for("static", filename=nome, v=impronte[nome])
+
     @app.context_processor
     def contesto():
         if "csrf" not in session and session.get("dentro"):
             session["csrf"] = secrets.token_urlsafe(32)
-        return {"csrf": session.get("csrf", ""), "versione": __version__,
+        return {"csrf": session.get("csrf", ""), "versione": __version__, "statico": statico,
                 "abbinato": lettore.abbinato(), "gestionale": lettore.config.get("nome_gestionale"),
                 "stati_brevi": STATI_BREVI}
 

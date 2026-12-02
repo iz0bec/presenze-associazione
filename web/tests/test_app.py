@@ -155,3 +155,12 @@ def test_errore_del_gestionale_diventa_un_messaggio(ambiente):
     _abbina(client)
     r = client.get("/riunioni/99", follow_redirects=True)
     assert r.status_code == 200 and "HTTP 404" in r.get_data(as_text=True)
+
+
+def test_statici_con_impronta(ambiente):
+    """CSS e JS con l'impronta del contenuto: dopo un aggiornamento il browser non usa la cache."""
+    client, *_ = ambiente
+    _entra(client)
+    pagina = client.get("/collegamento").get_data(as_text=True)
+    assert re.search(r"stile\.css\?v=[0-9a-f]{12}", pagina)
+    assert re.search(r"app\.js\?v=[0-9a-f]{12}", pagina)
