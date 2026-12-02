@@ -15,6 +15,9 @@
 
 ### Aggiunto
 
+- App web: **lettura del QR con la fotocamera** (badge predefinito «anno-numero della tessera» o tessera
+  digitale), con il lettore del browser o jsQR 1.4.0 (Apache-2.0) incluso.
+
 - Terminale ESP32: alimentazione con **batteria tampone** facoltativa (LiPo 102050, modulo di carica USB-C,
   interruttore) nello schema elettrico (revisione 2), nel contenitore e nella distinta dei materiali.
 - Contenitore: supporto da tavolo con **perni a incastro** stampati a parte; scritta IZ0BEC sul retro.

@@ -22,6 +22,8 @@
   </select>
   <label for="badge">Numero del badge o della tessera</label>
   <input id="badge" name="badge" class="grande" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="avvicina il badge o scrivi il numero" autofocus>
+  <button type="button" class="qr" data-leggi-qr data-jsqr="{{ url_for('static', filename='jsQR.js') }}?v={{ versione }}">Leggi il QR con la fotocamera</button>
+  <div class="lettore-qr" hidden data-riquadro-qr><video autoplay muted playsinline></video><p class="piccolo" data-esito-qr>Inquadra il QR del badge o della tessera digitale.</p></div>
   <div class="pulsanti">
     {# AUTOMATICO per primo: è quello che parte con Invio (i lettori USB lo mandano dopo il codice) #}
     <button type="submit" name="verso" value="automatico" class="auto">AUTOMATICO</button>

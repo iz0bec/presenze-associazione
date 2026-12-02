@@ -106,3 +106,6 @@ p.numero { margin: 0 0 4px; }
   .barra nav { order: 3; flex-basis: 100%; justify-content: space-between; }
   .marchio { flex: 1; }
 }
+/* lettura del QR con la fotocamera */
+button.qr { width: 100%; }
+.lettore-qr video { width: 100%; max-height: 50vh; border-radius: 8px; border: 1px solid var(--bordo); background: #000; }

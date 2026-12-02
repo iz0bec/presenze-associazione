@@ -3,7 +3,8 @@
  * Autore:      Bartolomeo Santoro aka IZ0BEC
  * Email:       info@iz0bec.info
  * Descrizione: Piccoli aiuti dell'app web (la pagina funziona anche senza): ricerca nel foglio
- *              presenze, ora locale del browser, conferma della convalida, scorrimento
+ *              presenze, ora locale del browser, conferma della convalida, scorrimento, lettura
+ *              del QR del badge con la fotocamera (BarcodeDetector o jsQR)
  * Licenza:     CC0 1.0 Universal (pubblico dominio)
  * SPDX-License-Identifier: CC0-1.0
  * ****************************************************** */
@@ -48,6 +49,86 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.defaultPrevented) return;
       if (modulo.dataset.inviato) { e.preventDefault(); return; }
       modulo.dataset.inviato = "1";
+    });
+  });
+  // QR del badge con la fotocamera: il codice letto va nel campo e si timbra in automatico.
+  // BarcodeDetector del browser se legge i QR, altrimenti jsQR (static/jsQR.js, caricato qui).
+  document.querySelectorAll("[data-leggi-qr]").forEach((pulsante) => {
+    const modulo = pulsante.closest("form");
+    const riquadro = modulo.querySelector("[data-riquadro-qr]");
+    const video = riquadro.querySelector("video");
+    const esito = riquadro.querySelector("[data-esito-qr]");
+    let stato = null;
+    const ferma = () => {
+      if (!stato) return;
+      stato.fermo = true;
+      if (stato.flusso) stato.flusso.getTracks().forEach((t) => t.stop());
+      riquadro.hidden = true;
+      stato = null;
+    };
+    const jsqr = () => new Promise((fatto) => {
+      if (window.jsQR) return fatto();
+      const s = document.createElement("script");
+      s.src = pulsante.dataset.jsqr;
+      s.onload = () => fatto();
+      document.head.appendChild(s);
+    });
+    const rivelatore = async () => {
+      if ("BarcodeDetector" in window) {
+        try {
+          if ((await BarcodeDetector.getSupportedFormats()).includes("qr_code")) {
+            return new BarcodeDetector({ formats: ["qr_code"] });
+          }
+        } catch (e) { /* si usa jsQR */ }
+      }
+      await jsqr();
+      return null;
+    };
+    pulsante.addEventListener("click", async () => {
+      if (stato) return ferma();
+      riquadro.hidden = false;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        esito.textContent = "Fotocamera non disponibile (serve HTTPS).";
+        return;
+      }
+      const mio = { fermo: false, flusso: null };
+      stato = mio;
+      const r = await rivelatore();
+      try {
+        mio.flusso = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      } catch (e) {
+        esito.textContent = "Fotocamera non disponibile o permesso negato.";
+        return;
+      }
+      if (mio.fermo) return ferma();
+      video.srcObject = mio.flusso;
+      const tela = document.createElement("canvas");
+      const ctx = tela.getContext("2d", { willReadFrequently: true });
+      const letto = (testo) => {
+        ferma();
+        modulo.querySelector("[name=badge]").value = testo;
+        modulo.requestSubmit(modulo.querySelector("button[value=automatico]"));
+      };
+      const giro = async () => {
+        if (mio.fermo) return;
+        if (video.readyState >= 2 && video.videoWidth) {
+          if (r) {
+            try {
+              const codici = await r.detect(video);
+              if (codici.length) return letto(codici[0].rawValue);
+            } catch (e) { /* fotogramma non leggibile */ }
+          } else {
+            tela.width = video.videoWidth;
+            tela.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            const img = ctx.getImageData(0, 0, tela.width, tela.height);
+            const q = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+            if (q && q.data) return letto(q.data);
+          }
+        }
+        requestAnimationFrame(giro);
+      };
+      requestAnimationFrame(giro);
     });
   });
 });

@@ -119,6 +119,16 @@ dispositivo, che manda Invio = **automatico**), poi **ENTRATA**, **USCITA** o **
 «Ora diversa da adesso» usa l'ora del dispositivo da cui si timbra. Senza rete la lettura resta
 in coda e parte da sola entro un minuto (o con **Invia ora**).
 
+**Leggi il QR con la fotocamera**: per chi non ha il badge. Il socio mostra il QR delle presenze
+(immagine o PDF scaricato dalla sua area personale o dato dalla segreteria; codice «anno-numero della
+tessera», es. `2026-001234`) o il QR della tessera digitale; letto il codice, la timbratura parte in
+automatico. Serve l'HTTPS (la fotocamera del browser non funziona su http). Usa il lettore di codici del
+browser dove c'è (Chrome, Edge, Android), altrimenti la libreria **jsQR** 1.4.0 (Apache-2.0, inclusa in
+`web/presenze_web/static/jsQR.js` con la sua licenza `jsQR.LICENSE.txt`).
+
+Il numero del badge predefinito si può anche scrivere a mano: `2026-001234` (sulla tastiera del
+terminale ESP32, che non ha il trattino, `2026*001234`).
+
 ## Riunioni
 
 **Riunioni** elenca le riunioni convocate da ieri a fra due settimane; l'assemblea dei soci
