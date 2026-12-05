@@ -72,6 +72,20 @@ STEP esportati di nuovo):
 Il file `contenitore-terminale.sc` (SolidCraft) è ancora quello della prima versione: per SolidCraft o
 altri CAD usare lo STEP. Il guscio posteriore va stampato dopo aver verificato le misure del modulo di carica comprato.
 
+## Tappi per i fori dei pulsanti (05/12/2026)
+
+Per chiudere i fori Ø 12,2 mm dei pulsanti quando non si montano (ENTRATA e USCITA si fanno anche
+con A / B della tastiera): `contenitore/tappo-pulsante.stl` (e `.step`), generati da
+`contenitore/genera_tappo.py` (CadQuery, misure come parametri in testa allo script:
+`uv run --with cadquery python contenitore/genera_tappo.py`).
+
+- Testa Ø 16 × 1,6 mm con smusso sul bordo a vista; gambo Ø 11,9 mm che attraversa il frontale da
+  2,4 mm; dente Ø 12,9 mm con cono d'invito che aggancia il frontale da dietro; 4 alette (fessure da
+  1,2 mm) che si flettono all'inserimento. Ingombro dietro il frontale 3,8 mm.
+- Stampa: **testa sul piatto**, senza supporti, 100% di riempimento o 3-4 perimetri; una copia per
+  ogni foro da chiudere. Si spinge dal davanti finché scatta; si toglie stringendo le alette da dentro.
+- Se entra troppo duro o resta lasco: `DENTE_D` (interferenza) e `GAMBO_D` (gioco nel foro).
+
 ## Prima versione del progetto (29/11/2026)
 
 File in `contenitore/`:
