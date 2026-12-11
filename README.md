@@ -30,6 +30,8 @@ l'ambito **Riunioni: foglio presenze**, riceve (cifrati) i nomi degli aventi dir
 
 ## Prima di cominciare: il gestionale
 
+In breve, con gli errori frequenti: [docs/guida-rapida.md](docs/guida-rapida.md).
+
 1. In *Sistema → API* l'amministratore crea un **invito** di tipo *Integrazione esterna* con l'ambito
    **Presenze: invio delle letture dei badge** (vale 24 ore, si usa una volta).
 2. Il dispositivo usa l'invito e mostra l'**impronta**; l'amministratore la confronta con quella nella
