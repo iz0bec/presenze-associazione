@@ -124,3 +124,32 @@ posizione del vetro e dell'area attiva sul modulo OLED (`GlassOffY`), interasse 
 profondità reale dei pulsanti da pannello (`InnerDepth`), altezza dei pin dell'ESP32 (`EspLift`),
 posizione delle USB-C sul circuito. L'ESP32 è tenuto dalle guide: per bloccarlo del tutto basta un
 po' di biadesivo sui supporti.
+
+## Alloggio dell'ESP32 e tappo della finestra USB (11/12/2026)
+
+La scheda montata non era la DevKitC-1 originale (26 × 69 mm) ma una da **32 mm di larghezza**, con il
+circuito lungo **57 mm** e l'**antenna che sporge 7 mm** oltre il circuito. Non entrava fra le guide
+laterali e restava appoggiata sopra di esse, più in alto del previsto: per questo le USB-C non erano
+allineate alla finestra. Nel guscio posteriore (gruppo «Guscio: supporti ESP32»):
+
+- **Larghezza** `EspW` = 32 mm: le guide laterali stanno a ±16,3 mm (gioco `Tol` = 0,3 mm per lato).
+- **Lunghezza** `EspL` = `EspPcbL` + `EspAnt` (57 + 7 mm): la battuta di fine corsa sta dopo la punta
+  dell'antenna; gli appoggi e le guide dal lato antenna stanno sotto la fine del circuito, non sotto
+  l'antenna.
+- **Appoggi per il biadesivo**: due piani larghi `EspPadW` = 20 mm (fra le file di pin, sotto il
+  circuito che è piatto) e **più bassi di `EspTape` = 1 mm**, lo spessore del biadesivo. Il circuito
+  resta a 14,4 mm dal fondo esterno, con le USB-C alla quota della finestra, che non è cambiata; i pin
+  (circa 10 mm sotto il circuito) restano 2 mm sopra il fondo.
+- Controllato con una sagoma provvisoria della scheda (circuito, pin, modulo con antenna, USB-C): non
+  tocca batteria, modulo di carica, colonne né asole.
+
+**Tappo della finestra USB** (`tappo-finestra-usb.stl`), per chiuderla quando la scheda si alimenta dal
+modulo di carica sul fianco. È nel file Mitcad come corpo a parte, legato alle misure della finestra
+(parametri `Tappo…`): bordo esterno di 2 mm (`TappoBordo`, spesso `TappoFlangia` = 1,6 mm), corpo cavo
+con pareti da 1 mm che entra nella finestra con 0,1 mm di gioco per lato, e due **dentini arrotondati**
+che scattano dietro la parete (sporgono `TappoDente` = 0,4 mm). Entra solo 0,9 mm oltre la parete
+(`TappoOltre`) perché subito dietro ci sono le USB-C. Stampa: **bordo sul piatto**, senza supporti. Si
+spinge finché scatta; si toglie tirando dal bordo. Se è troppo duro o resta lasco: `TappoDente`.
+
+Il progetto Bambu Studio del guscio (`guscio-posteriore.3mf`) e i file SolidCraft vanno rifatti dal
+nuovo `guscio-posteriore.stl` e dallo STEP.
