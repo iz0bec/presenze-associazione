@@ -7,6 +7,7 @@
 // * SPDX-License-Identifier: CC0-1.0
 // ******************************************************
 
+pub mod salvaschermo;
 pub mod schermo;
 pub mod stato;
 pub mod tastiera;

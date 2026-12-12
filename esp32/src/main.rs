@@ -10,6 +10,7 @@
 mod archivio;
 mod console;
 mod hw;
+mod logo;
 mod pin;
 mod rete;
 
@@ -24,6 +25,8 @@ use esp_idf_svc::hal::uart::{config::Config as UartConfig, UartDriver};
 use esp_idf_svc::nvs::EspDefaultNvsPartition;
 use ga_api::Lettore;
 use log::{info, warn};
+use presenze_dispositivo::salvaschermo::{minuti_da, Salvaschermo};
+use presenze_dispositivo::stato::Stato;
 use presenze_dispositivo::{Azione, Evento, Macchina, Riposo};
 
 use archivio::Nvs;
@@ -76,6 +79,8 @@ fn main() -> anyhow::Result<()> {
     let mut riga = console::Riga::default();
     let mut in_ca: Option<String> = None;
     let avvio = Instant::now();
+    let mut ss = Salvaschermo::nuovo(minuti_da(c.archivio.testo("salvaschermo").as_deref()), 0);
+    let mut nome_breve = nome_salvaschermo(&c);
     println!("\nTerminale di presenze. Scrivi «aiuto» per i comandi.");
     if !oled.attivo {
         println!("Display non trovato: il terminale funziona lo stesso dalla console; controllare SDA 8, SCL 9, 3V3 e GND.");
@@ -120,12 +125,17 @@ fn main() -> anyhow::Result<()> {
         };
 
         // ingressi
+        // con il salvaschermo acceso il primo tasto lo spegne soltanto
         let mut ev = vec![Evento::Tick];
         if let Some(t) = tastiera.scansiona() {
-            ev.push(Evento::Tasto(t));
+            if !ss.attivita(adesso) {
+                ev.push(Evento::Tasto(t));
+            }
         }
         if let Some(b) = pulsanti.scansiona() {
-            ev.push(Evento::Pulsante(b));
+            if !ss.attivita(adesso) {
+                ev.push(Evento::Pulsante(b));
+            }
         }
         for e in ev {
             match macchina.evento(e, adesso) {
@@ -186,13 +196,40 @@ fn main() -> anyhow::Result<()> {
                         continue;
                     }
                     comando(&l, &mut c, &mut wifi, &mut in_ca);
+                    ss.minuti = minuti_da(c.archivio.testo("salvaschermo").as_deref());
+                    nome_breve = nome_salvaschermo(&c);
                 }
             }
         }
 
-        hw::disegna(&mut oled, &macchina.schermo(&info_riposo));
+        ss.tick(adesso, matches!(macchina.stato, Stato::Riposo));
+        if ss.attivo() {
+            let nome = presenze_dispositivo::schermo::ascii(&nome_breve);
+            hw::disegna_salvaschermo(
+                &mut oled,
+                ss.scena(adesso, nome.chars().count()),
+                ss.spostamento(adesso),
+                &info_riposo.ora,
+                &rete::data_locale(),
+                &nome,
+                info_riposo.rete,
+                info_riposo.in_coda,
+            );
+        } else {
+            hw::disegna(&mut oled, &macchina.schermo(&info_riposo));
+        }
         std::thread::sleep(Duration::from_millis(15));
     }
+}
+
+/// Il nome che scorre nel salvaschermo: quello breve impostato dalla console, altrimenti quello
+/// del gestionale.
+fn nome_salvaschermo(c: &Client) -> String {
+    c.archivio
+        .testo("nome_breve")
+        .filter(|n| !n.trim().is_empty())
+        .or_else(|| c.config.nome_gestionale.clone())
+        .unwrap_or_default()
 }
 
 fn comando(riga: &str, c: &mut Client, wifi: &mut Wifi, in_ca: &mut Option<String>) {
@@ -229,16 +266,34 @@ fn comando(riga: &str, c: &mut Client, wifi: &mut Wifi, in_ca: &mut Option<Strin
             .map(|l| l.iter().map(|p| format!("{}: {} ({})", p.codice, p.nome, p.modo)).collect::<Vec<_>>().join("\n"))
             .map_err(|e| e.0),
         "postazione" => c.archivio.imposta("postazione", &resto).map(|_| format!("Postazione: {resto}")).map_err(|e| e.0),
+        "salvaschermo" => match resto.trim().parse::<u32>() {
+            Ok(m) => c
+                .archivio
+                .imposta("salvaschermo", &m.to_string())
+                .map(|_| if m == 0 { "Salvaschermo disattivato".to_string() } else { format!("Salvaschermo dopo {m} minuti") })
+                .map_err(|e| e.0),
+            Err(_) => Err("Scrivere i minuti, per esempio «salvaschermo 2» (0 = mai)".into()),
+        },
+        "nome_breve" => c
+            .archivio
+            .imposta("nome_breve", resto.trim())
+            .map(|_| if resto.trim().is_empty() { "Nome breve tolto: scorre il nome del gestionale".to_string() } else { format!("Nome breve: {}", resto.trim()) })
+            .map_err(|e| e.0),
         "invia" => c.invia().map(|e| format!("Inviate {} letture; in coda {}.", e.len(), c.in_coda())).map_err(|e| e.0),
         "stato" => Ok(format!(
-            "Wi-Fi: {}\nGestionale: {} ({})\nImpronta: {}\nPostazione: {}\nIn coda: {}\nOra: {}",
+            "Wi-Fi: {}\nGestionale: {} ({})\nImpronta: {}\nPostazione: {}\nIn coda: {}\nOra: {}\nSalvaschermo: {}\nNome breve: {}",
             if wifi.collegato() { "collegato" } else { "non collegato" },
             c.config.url,
             c.config.nome_gestionale.clone().unwrap_or("non abbinato".into()),
             c.config.impronta.clone().unwrap_or("-".into()),
             c.archivio.testo("postazione").unwrap_or("-".into()),
             c.in_coda(),
-            rete::ora_locale()
+            rete::ora_locale(),
+            match minuti_da(c.archivio.testo("salvaschermo").as_deref()) {
+                0 => "disattivato".to_string(),
+                m => format!("dopo {m} minuti"),
+            },
+            c.archivio.testo("nome_breve").filter(|n| !n.is_empty()).unwrap_or("- (scorre il nome del gestionale)".into())
         )),
         "cancella" => {
             c.archivio.cancella_tutto();

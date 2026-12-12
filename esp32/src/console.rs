@@ -17,6 +17,8 @@ pub const AIUTO: &str = "Comandi:
   postazioni                    elenca le postazioni legate al terminale
   postazione <codice>           sceglie la postazione
   stato                         riepilogo
+  salvaschermo <minuti>         dopo quanti minuti a riposo (predefinito 2; 0 = mai)
+  nome_breve <testo>            nome che scorre nel salvaschermo (vuoto: quello del gestionale)
   invia                         invia subito le letture in coda
   cancella                      cancella tutto (chiavi comprese) e riavvia
   riavvia";

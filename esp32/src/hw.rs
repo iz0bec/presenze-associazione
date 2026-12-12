@@ -9,7 +9,10 @@
 
 use std::time::Duration;
 
-use embedded_graphics::mono_font::{ascii::FONT_6X10, MonoTextStyle};
+use embedded_graphics::image::{Image, ImageRaw};
+use embedded_graphics::mono_font::{ascii::{FONT_10X20, FONT_6X10}, MonoTextStyle};
+use embedded_graphics::text::Alignment;
+use presenze_dispositivo::salvaschermo::Scena;
 use embedded_graphics::pixelcolor::BinaryColor;
 use embedded_graphics::prelude::*;
 use embedded_graphics::text::{Baseline, Text};
@@ -79,6 +82,55 @@ pub fn disegna(s: &mut Schermo, righe: &[String; 6]) {
         log::warn!("display non più raggiungibile: riprovo in silenzio");
         s.attivo = false;
         s.avvisato = true;
+    }
+}
+
+/// Il salvaschermo: orologio grande con data e stato, logo, oppure il nome che scorre; tutto
+/// spostato di (dx, dy) pixel contro il «bruciato».
+#[allow(clippy::too_many_arguments)]
+pub fn disegna_salvaschermo(
+    s: &mut Schermo,
+    scena: Scena,
+    (dx, dy): (i32, i32),
+    ora: &str,
+    data: &str,
+    nome: &str,
+    rete: bool,
+    in_coda: usize,
+) {
+    if !s.attivo {
+        return;
+    }
+    let d = &mut s.oled;
+    d.clear_buffer();
+    let grande = MonoTextStyle::new(&FONT_10X20, BinaryColor::On);
+    let piccolo = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
+    match scena {
+        Scena::Orologio => {
+            let ora = if ora.is_empty() { "--:--" } else { ora };
+            let _ = Text::with_alignment(ora, Point::new(64 + dx, 22 + dy), grande, Alignment::Center).draw(d);
+            let _ = Text::with_alignment(data, Point::new(64 + dx, 40 + dy), piccolo, Alignment::Center).draw(d);
+            let stato = match (rete, in_coda) {
+                (false, 0) => "senza rete".to_string(),
+                (false, n) => format!("senza rete - coda {n}"),
+                (true, 0) => String::new(),
+                (true, n) => format!("coda {n}"),
+            };
+            let _ = Text::with_alignment(&stato, Point::new(64 + dx, 56 + dy), piccolo, Alignment::Center).draw(d);
+        }
+        Scena::Logo => {
+            let raw = ImageRaw::<BinaryColor>::new(&crate::logo::DATI, crate::logo::LARGHEZZA);
+            let x = (128 - crate::logo::LARGHEZZA as i32) / 2 + dx;
+            let y = (64 - crate::logo::ALTEZZA as i32) / 2 + dy;
+            let _ = Image::new(&raw, Point::new(x, y)).draw(d);
+        }
+        Scena::Nome { x } => {
+            let _ = Text::with_baseline(nome, Point::new(x, 22 + dy), grande, Baseline::Top).draw(d);
+        }
+    }
+    if d.flush().is_err() {
+        log::warn!("display non più raggiungibile: riprovo in silenzio");
+        s.attivo = false;
     }
 }
 

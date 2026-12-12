@@ -80,6 +80,25 @@ pub fn ora_locale() -> String {
     format!("{:02}:{:02}", tm.tm_hour, tm.tm_min)
 }
 
+/// «sab 12/12/2026» dall'ora di sistema (vuoto finché l'ora non è sincronizzata).
+pub fn data_locale() -> String {
+    let adesso = ga_api::tempo::adesso();
+    if adesso < 1_700_000_000 {
+        return String::new();
+    }
+    let mut tm: esp_idf_svc::sys::tm = unsafe { std::mem::zeroed() };
+    let t: esp_idf_svc::sys::time_t = adesso as _;
+    unsafe { esp_idf_svc::sys::localtime_r(&t, &mut tm) };
+    const GIORNI: [&str; 7] = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+    format!(
+        "{} {:02}/{:02}/{}",
+        GIORNI[(tm.tm_wday.rem_euclid(7)) as usize],
+        tm.tm_mday,
+        tm.tm_mon + 1,
+        tm.tm_year + 1900
+    )
+}
+
 pub struct Https {
     ca: Option<&'static [u8]>,
 }

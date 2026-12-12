@@ -119,3 +119,11 @@ collegamento. Stato e coda stanno nella memoria del dispositivo (NVS) e restano 
 
 Il display a riposo mostra postazione, ora e stato della rete; «Da configurare (USB)» finché
 mancano Wi-Fi o abbinamento.
+
+**Salvaschermo**: dopo 2 minuti a riposo (protegge l'OLED dal «bruciato») si alternano un orologio
+grande con la data (e «senza rete» / «coda N» se serve), il logo ANCR e il nome che scorre; ogni
+minuto tutto si sposta di qualche pixel. Il primo tasto o pulsante lo spegne soltanto (non conta come
+lettura). Dalla console: `salvaschermo <minuti>` (0 = mai), `nome_breve <testo>` per il nome che
+scorre (vuoto: quello del gestionale, spesso lungo), `stato` mostra entrambi. Il logo è in
+`esp32/src/logo.rs` (84 × 56 pixel a 1 bit), generato da `logo_siluette.png`: l'emblema dell'ANCR non
+è coperto dalla licenza CC0 del progetto.
