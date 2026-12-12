@@ -169,13 +169,20 @@ impl Macchina {
                         self.stato = Stato::Riposo;
                         Azione::Nessuna
                     }
-                    Tasto::A => {
-                        *verso = Verso::Entrata;
-                        Azione::Nessuna
-                    }
-                    Tasto::B => {
-                        *verso = Verso::Uscita;
-                        Azione::Nessuna
+                    // A e B come i pulsanti: con il numero scritto inviano, senza numero
+                    // scelgono il verso
+                    Tasto::A | Tasto::B => {
+                        let scelto = if t == Tasto::A { Verso::Entrata } else { Verso::Uscita };
+                        if comp.visibile().is_empty() {
+                            *verso = scelto;
+                            return Azione::Nessuna;
+                        }
+                        let badge = comp.chiudi();
+                        self.stato = Stato::Invio {
+                            verso: scelto,
+                            badge: badge.clone(),
+                        };
+                        Azione::Invia { badge, verso: scelto }
                     }
                     altro => {
                         comp.premi(altro, adesso);
@@ -183,14 +190,24 @@ impl Macchina {
                     }
                 }
             }
-            (Stato::Inserimento { verso, dal, .. }, Evento::Pulsante(p)) => {
+            (Stato::Inserimento { verso, comp, dal }, Evento::Pulsante(p)) => {
                 *dal = adesso;
-                *verso = match p {
+                let scelto = match p {
                     Pulsante::Entrata => Verso::Entrata,
                     Pulsante::Uscita => Verso::Uscita,
                     Pulsante::Badge => Verso::Automatico,
                 };
-                Azione::Nessuna
+                // con il numero già scritto il pulsante invia, altrimenti sceglie il verso
+                if comp.visibile().is_empty() {
+                    *verso = scelto;
+                    return Azione::Nessuna;
+                }
+                let badge = comp.chiudi();
+                self.stato = Stato::Invio {
+                    verso: scelto,
+                    badge: badge.clone(),
+                };
+                Azione::Invia { badge, verso: scelto }
             }
             (Stato::Inserimento { comp, dal, .. }, Evento::Tick) => {
                 comp.tick(adesso);
@@ -261,17 +278,53 @@ mod test {
     }
 
     #[test]
-    fn cifra_a_riposo_e_cambio_verso_con_b() {
+    fn numero_poi_a_o_b_invia_subito() {
+        let mut m = Macchina::default();
+        let a = premi(&mut m, &[Tasto::Cifra(7), Tasto::Cifra(3), Tasto::B], 0);
+        assert_eq!(
+            a,
+            Azione::Invia {
+                badge: "73".into(),
+                verso: Verso::Uscita
+            }
+        );
+        let mut m = Macchina::default();
+        let a = premi(&mut m, &[Tasto::Cifra(4), Tasto::A], 0);
+        assert_eq!(
+            a,
+            Azione::Invia {
+                badge: "4".into(),
+                verso: Verso::Entrata
+            }
+        );
+    }
+
+    #[test]
+    fn a_o_b_senza_numero_sceglie_il_verso() {
+        // da riposo B apre l'uscita; A senza numero passa a entrata; # invia
         let mut m = Macchina::default();
         let a = premi(
             &mut m,
-            &[Tasto::Cifra(7), Tasto::B, Tasto::Cifra(3), Tasto::Cancelletto],
+            &[Tasto::B, Tasto::A, Tasto::Cifra(5), Tasto::Cancelletto],
             0,
         );
         assert_eq!(
             a,
             Azione::Invia {
-                badge: "73".into(),
+                badge: "5".into(),
+                verso: Verso::Entrata
+            }
+        );
+    }
+
+    #[test]
+    fn pulsante_dopo_il_numero_invia() {
+        let mut m = Macchina::default();
+        premi(&mut m, &[Tasto::Cifra(9)], 0);
+        assert_eq!(
+            m.evento(Evento::Pulsante(Pulsante::Uscita), 50),
+            Azione::Invia {
+                badge: "9".into(),
                 verso: Verso::Uscita
             }
         );

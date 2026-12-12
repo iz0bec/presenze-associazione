@@ -102,12 +102,13 @@ collegamento. Stato e coda stanno nella memoria del dispositivo (NVS) e restano 
 ```text
  1 2 3 A      A = entrata    B = uscita
  4 5 6 B      C = annulla    D = cifre / lettere
- 7 8 9 C      * = cancella   # = conferma
+ 7 8 9 C      * = cancella   # = invia
  * 0 # D
 ```
 
-- **ENTRATA** o **USCITA** (pulsanti, o A / B sulla tastiera): si digita il numero del badge e si
-  conferma con **#**.
+- **A = ENTRATA**, **B = USCITA**, come i due pulsanti (che si possono anche non montare):
+  - si digita il numero del badge e poi si preme **A** o **B**: la lettura parte subito con quel verso;
+  - oppure prima **A** / **B** (il display mostra ENTRATA / USCITA), poi il numero e **#**.
 - **BADGE**, oppure una cifra a riposo: verso **automatico** (entrata se la persona non è dentro,
   altrimenti uscita).
 - **Lettere**: **D** passa da cifre a lettere; come sul telefono, 2 = A B C 2, 3 = D E F 3… (premere

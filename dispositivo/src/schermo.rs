@@ -80,8 +80,8 @@ pub fn componi(stato: &Stato, r: &Riposo) -> [String; 6] {
                     }
                 )),
             };
-            righe[4] = taglia("ENTRATA/USCITA/BADGE");
-            righe[5] = taglia("o digita il numero");
+            righe[4] = taglia("A=entrata  B=uscita");
+            righe[5] = taglia("o digita il badge");
         }
         Stato::Inserimento { verso, comp, .. } => {
             righe[0] = centra(verso.titolo());
@@ -100,8 +100,9 @@ pub fn componi(stato: &Stato, r: &Riposo) -> [String; 6] {
                 .rev()
                 .collect();
             righe[2] = format!("{coda}_");
-            righe[4] = taglia("#=invia  *=cancella");
-            righe[5] = taglia("C=annulla D=123/ABC");
+            righe[3] = taglia("A=entra B=esce #=ok");
+            righe[4] = taglia("*=cancella C=annulla");
+            righe[5] = taglia("D=123/ABC");
         }
         Stato::Invio { verso, badge } => {
             righe[0] = centra(verso.titolo());
