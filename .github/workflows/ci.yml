@@ -190,6 +190,10 @@ jobs:
       - name: Compilazione
         run: |
           . ~/export-esp.sh
+          # sdkconfig.defaults indica partitions.csv con un percorso relativo alla cartella di
+          # compilazione di ESP-IDF, la cui profondità cambia con la versione di Cargo: una copia
+          # anche in target/ lo fa trovare in tutti e due i casi
+          mkdir -p target && cp partitions.csv target/
           cargo build --release
       - name: Immagini da caricare
         run: |
